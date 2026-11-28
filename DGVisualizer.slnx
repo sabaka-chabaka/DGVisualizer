@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DGVisualizer.Analyzer/DGVisualizer.Analyzer.csproj" />
+    <Project Path="src/DGVisualizer.UI/DGVisualizer.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DGVisualizer.Tests/DGVisualizer.Tests.csproj" />
+  </Folder>
+</Solution>
+ 

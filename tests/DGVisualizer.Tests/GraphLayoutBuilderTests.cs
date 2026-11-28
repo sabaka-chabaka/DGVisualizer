@@ -1,0 +1,136 @@
+using DGVisualizer.Analyzer;
+using DGVisualizer.UI.Services;
+using DGVisualizer.UI.ViewModels;
+
+namespace DGVisualizer.Tests;
+
+public class GraphLayoutBuilderTests
+{
+    [Fact]
+    public void BuildLayout_EmptyTree_ReturnsEmptyData()
+    {
+        var data = GraphLayoutBuilder.BuildLayout([]);
+
+        Assert.Empty(data.Nodes);
+        Assert.Empty(data.Edges);
+        Assert.Equal(0, data.TotalWidth);
+        Assert.Equal(0, data.TotalHeight);
+    }
+
+    [Fact]
+    public void BuildLayout_SimpleDependencyTree_ReturnsCorrectNodesAndEdges()
+    {
+        var core = new TreeUnit(@"C:\Projects\Core\Core.csproj", []);
+        var app = new TreeUnit(@"C:\Projects\App\App.csproj", [core]);
+        var data = GraphLayoutBuilder.BuildLayout([app, core]);
+
+        Assert.Equal(2, data.Nodes.Count);
+        Assert.Single(data.Edges);
+
+        var edge = data.Edges[0];
+        Assert.Equal(@"C:\Projects\App\App.csproj", edge.SourceId);
+        Assert.Equal(@"C:\Projects\Core\Core.csproj", edge.TargetId);
+        Assert.StartsWith("M ", edge.PathData);
+        Assert.Contains(" C ", edge.PathData);
+        Assert.StartsWith("M ", edge.ArrowData);
+        Assert.EndsWith("Z", edge.ArrowData);
+
+        var appNode = Assert.Single(data.Nodes, n => n.ProjectName == "App");
+        var coreNode = Assert.Single(data.Nodes, n => n.ProjectName == "Core");
+
+        Assert.True(appNode.X >= 0);
+        Assert.True(appNode.Y >= 0);
+        Assert.True(coreNode.X >= 0);
+        Assert.True(coreNode.Y >= 0);
+        Assert.True(coreNode.Y > appNode.Y);
+    }
+
+    [Fact]
+    public void MainViewModel_Highlighting_HighlightsTargetNodesAndOutgoingEdges()
+    {
+        var core = new TreeUnit(@"C:\Projects\Core\Core.csproj", []);
+        var util = new TreeUnit(@"C:\Projects\Util\Util.csproj", []);
+        var app = new TreeUnit(@"C:\Projects\App\App.csproj", [core]);
+
+        var data = GraphLayoutBuilder.BuildLayout([app, core, util]);
+
+        var vm = new MainViewModel();
+        foreach (var edge in data.Edges)
+        {
+            vm.Edges.Add(new GraphEdgeViewModel(edge));
+        }
+        foreach (var node in data.Nodes)
+        {
+            vm.Nodes.Add(new GraphNodeViewModel(node));
+        }
+
+        var appVm = Assert.Single(vm.Nodes, n => n.ProjectName == "App");
+        var coreVm = Assert.Single(vm.Nodes, n => n.ProjectName == "Core");
+        var utilVm = Assert.Single(vm.Nodes, n => n.ProjectName == "Util");
+
+        vm.SelectNode(appVm);
+
+        Assert.True(appVm.IsHighlighted);
+        Assert.Equal(1.0, appVm.Opacity);
+
+        Assert.True(coreVm.IsHighlighted);
+        Assert.Equal(1.0, coreVm.Opacity);
+
+        Assert.False(utilVm.IsHighlighted);
+        Assert.True(utilVm.Opacity < 1.0);
+
+        var appEdge = Assert.Single(vm.Edges);
+        Assert.True(appEdge.IsHighlighted);
+        Assert.Equal(1.0, appEdge.Opacity);
+
+        vm.SelectNode(appVm);
+        Assert.False(appVm.IsHighlighted);
+        Assert.Equal(1.0, appVm.Opacity);
+        Assert.False(coreVm.IsHighlighted);
+        Assert.Equal(1.0, coreVm.Opacity);
+        Assert.False(utilVm.IsHighlighted);
+        Assert.Equal(1.0, utilVm.Opacity);
+    }
+
+    [Fact]
+    public void MainViewModel_MoveNode_UpdatesNodePositionAndEdgeGeometry()
+    {
+        var core = new TreeUnit(@"C:\Projects\Core\Core.csproj", []);
+        var app = new TreeUnit(@"C:\Projects\App\App.csproj", [core]);
+
+        var data = GraphLayoutBuilder.BuildLayout([app, core]);
+
+        var vm = new MainViewModel();
+        foreach (var node in data.Nodes)
+        {
+            var nodeVm = new GraphNodeViewModel(node);
+            vm.Nodes.Add(nodeVm);
+            vm.RegisterNode(nodeVm);
+        }
+
+        foreach (var edge in data.Edges)
+        {
+            vm.Edges.Add(new GraphEdgeViewModel(edge));
+        }
+
+        var appVm = Assert.Single(vm.Nodes, n => n.ProjectName == "App");
+        var coreVm = Assert.Single(vm.Nodes, n => n.ProjectName == "Core");
+        var edgeVm = Assert.Single(vm.Edges);
+
+        var initialPath = edgeVm.PathData;
+        var initialArrow = edgeVm.ArrowData;
+
+        vm.MoveNode(appVm, 500, 600);
+
+        Assert.Equal(500, appVm.X);
+        Assert.Equal(600, appVm.Y);
+        Assert.Equal(500, appVm.Model.X);
+        Assert.Equal(600, appVm.Model.Y);
+
+        Assert.NotEqual(initialPath, edgeVm.PathData);
+        Assert.StartsWith("M ", edgeVm.PathData);
+        Assert.Contains(" C ", edgeVm.PathData);
+        Assert.StartsWith("M ", edgeVm.ArrowData);
+        Assert.EndsWith("Z", edgeVm.ArrowData);
+    }
+}

@@ -1,0 +1,204 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DGVisualizer.UI.ViewModels"
+        xmlns:paz="using:Avalonia.Controls.PanAndZoom"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+        x:Class="DGVisualizer.UI.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Dependency Graph Visualizer (.slnx)">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Grid.Row="0"
+                Background="#202124"
+                BorderBrush="#3C4043"
+                BorderThickness="0,0,0,1"
+                Padding="16,10">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <Button Grid.Column="0"
+                        Command="{Binding OpenSolutionCommand}"
+                        Background="#1A73E8"
+                        Foreground="White"
+                        CornerRadius="6"
+                        Padding="16,8"
+                        FontWeight="SemiBold"
+                        Cursor="Hand">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="📂" VerticalAlignment="Center" />
+                        <TextBlock Text="Open .slnx" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="10"
+                            Margin="20,0,0,0"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding IsLoading}">
+                    <ProgressBar IsIndeterminate="True"
+                                 Width="120"
+                                 Height="4"
+                                 VerticalAlignment="Center" />
+                    <TextBlock Text="Loading and constructing graph..."
+                               Foreground="#9AA0A6"
+                               FontSize="13"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock Grid.Column="2"
+                           Text="{Binding ErrorMessage}"
+                           Foreground="#F28B82"
+                           FontSize="13"
+                           Margin="20,0"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <TextBlock Grid.Column="3"
+                           Text="{Binding SolutionName}"
+                           Foreground="#BDC1C6"
+                           FontSize="14"
+                           FontWeight="Medium"
+                           VerticalAlignment="Center"
+                           IsVisible="{Binding SolutionName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="#18191A" ClipToBounds="True">
+            <paz:ZoomBorder Name="ZoomBorder"
+                            Stretch="None"
+                            ZoomSpeed="1.2"
+                            PanButton="Left"
+                            Background="Transparent"
+                            ClipToBounds="False"
+                            Focusable="True"
+                            VerticalAlignment="Stretch"
+                            HorizontalAlignment="Stretch">
+                <Panel x:Name="GraphCanvas"
+                       Width="{Binding CanvasWidth}"
+                       Height="{Binding CanvasHeight}"
+                       Background="Transparent">
+
+                    <ItemsControl ItemsSource="{Binding Edges}"
+                                  Width="{Binding CanvasWidth}"
+                                  Height="{Binding CanvasHeight}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                            <Style Selector="ItemsControl > ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="0" />
+                                <Setter Property="Canvas.Top" Value="0" />
+                            </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GraphEdgeViewModel">
+                                <Canvas Opacity="{Binding Opacity}">
+                                    <Path Data="{Binding PathData}"
+                                          Classes.highlighted="{Binding IsHighlighted}">
+                                        <Path.Styles>
+                                            <Style Selector="Path">
+                                                <Setter Property="Stroke" Value="#5F6368" />
+                                                <Setter Property="StrokeThickness" Value="2" />
+                                                <Setter Property="StrokeLineCap" Value="Round" />
+                                                <Setter Property="StrokeJoin" Value="Round" />
+                                            </Style>
+                                            <Style Selector="Path.highlighted">
+                                                <Setter Property="Stroke" Value="#8AB4F8" />
+                                                <Setter Property="StrokeThickness" Value="3" />
+                                            </Style>
+                                        </Path.Styles>
+                                    </Path>
+                                    <Path Data="{Binding ArrowData}"
+                                          Classes.highlighted="{Binding IsHighlighted}">
+                                        <Path.Styles>
+                                            <Style Selector="Path">
+                                                <Setter Property="Fill" Value="#5F6368" />
+                                            </Style>
+                                            <Style Selector="Path.highlighted">
+                                                <Setter Property="Fill" Value="#8AB4F8" />
+                                            </Style>
+                                        </Path.Styles>
+                                    </Path>
+                                </Canvas>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl ItemsSource="{Binding Nodes}"
+                                  Width="{Binding CanvasWidth}"
+                                  Height="{Binding CanvasHeight}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                            <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:GraphNodeViewModel">
+                                <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                            </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GraphNodeViewModel">
+                                <Border Width="{Binding Width}"
+                                        Height="{Binding Height}"
+                                        Opacity="{Binding Opacity}"
+                                        CornerRadius="8"
+                                        Padding="12,8"
+                                        Cursor="Hand"
+                                        ToolTip.Tip="{Binding FullPath}"
+                                        Classes.highlighted="{Binding IsHighlighted}"
+                                        PointerPressed="OnNodePointerPressed"
+                                        PointerMoved="OnNodePointerMoved"
+                                        PointerReleased="OnNodePointerReleased"
+                                        PointerCaptureLost="OnNodePointerCaptureLost"
+                                        PointerEntered="OnNodePointerEntered"
+                                        PointerExited="OnNodePointerExited">
+                                    <Border.Styles>
+                                        <Style Selector="Border">
+                                            <Setter Property="Background" Value="#292A2D" />
+                                            <Setter Property="BorderBrush" Value="#3C4043" />
+                                            <Setter Property="BorderThickness" Value="1.5" />
+                                            <Setter Property="BoxShadow" Value="0 2 8 0 #40000000" />
+                                        </Style>
+                                        <Style Selector="Border.highlighted">
+                                            <Setter Property="Background" Value="#1E293B" />
+                                            <Setter Property="BorderBrush" Value="#8AB4F8" />
+                                            <Setter Property="BorderThickness" Value="2" />
+                                            <Setter Property="BoxShadow" Value="0 0 12 2 #668AB4F8" />
+                                        </Style>
+                                    </Border.Styles>
+
+                                    <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="📦"
+                                                   FontSize="18"
+                                                   Margin="0,0,10,0"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding ProjectName}"
+                                                   Foreground="#E8EAED"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </Panel>
+            </paz:ZoomBorder>
+        </Border>
+    </Grid>
+</Window>

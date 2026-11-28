@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <OutputType>Exe</OutputType>
+        <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Content Include="xunit.runner.json" CopyToOutputDirectory="IfDifferent"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Build" Version="18.12.2" ExcludeAssets="runtime" />
+        <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2"/>
+        <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.0" />
+    </ItemGroup>
+ 
+    <ItemGroup>
+        <Using Include="Xunit"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\src\DGVisualizer.Analyzer\DGVisualizer.Analyzer.csproj" />
+      <ProjectReference Include="..\..\src\DGVisualizer.UI\DGVisualizer.UI.csproj" />
+    </ItemGroup>
+
+</Project>
