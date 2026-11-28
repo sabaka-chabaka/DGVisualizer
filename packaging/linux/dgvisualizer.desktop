@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=DGVisualizer
+Comment=C# Project Dependency Graph Visualizer
+Exec=DGVisualizer.UI
+Icon=dgvisualizer
+Terminal=false
+Type=Application
+Categories=Development;Utility;

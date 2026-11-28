@@ -1,0 +1,217 @@
+name: DGVisualizer CI
+
+on:
+  push: 
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+    
+jobs: 
+  build-ubuntu:
+    name: Build Solution (Ubuntu)
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+        
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+        
+      - name: Restore Solution
+        run: dotnet restore
+        
+      - name: Build
+        run: dotnet build -c Release --no-restore
+        
+  test-ubuntu:
+    name: Test Solution (Ubuntu)
+    runs-on: ubuntu-latest
+    needs: build-ubuntu
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+        
+      - name: Test
+        run: dotnet test -c Release --no-build
+        
+  publish-ubuntu:
+    name: Publish Solution (Ubuntu)
+    runs-on: ubuntu-latest
+    needs: test-ubuntu
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+        
+      - name: Publish
+        run: dotnet publish -c Release --no-build -o ./publish
+
+      - name: Upload Published Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-ubuntu
+          path: ./publish
+          
+  build-windows:
+    name: Build Solution (Windows)
+    runs-on: windows-latest
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+        
+  test-windows:
+    name: Test Solution (Windows)
+    runs-on: windows-latest
+    needs: build-windows
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Test
+        run: dotnet test -c Release --no-build
+        
+  publish-windows:
+    name: Publish Solution (Windows)
+    runs-on: windows-latest
+    needs: test-windows
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Publish
+        run: dotnet publish -c Release --no-build -o ./publish
+
+      - name: Upload Published Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-windows
+          path: ./publish
+          
+  package-windows:
+    name: Package Windows Installer
+    runs-on: windows-latest
+    needs: test-windows
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish Self-Contained
+        run: dotnet publish src/DGVisualizer.UI/DGVisualizer.UI.csproj -c Release -r win-x64 --self-contained true -o ./publish
+
+      - name: Build Windows Installer
+        run: iscc packaging/windows/installer.iss
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-windows-exe
+          path: ./installer/DGVisualizer-Setup.exe
+          
+  package-ubuntu:
+    name: Package Linux Installers (.deb & AppImage)
+    runs-on: ubuntu-latest
+    needs: test-ubuntu
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish Self-Contained
+        run: dotnet publish src/DGVisualizer.UI/DGVisualizer.UI.csproj -c Release -r linux-x64 --self-contained true -o ./publish
+
+      - name: Build .deb Package
+        run: |
+          chmod +x packaging/linux/build-deb.sh
+          ./packaging/linux/build-deb.sh ./publish . 1.0.0
+
+      - name: Build AppImage
+        run: |
+          chmod +x packaging/linux/build-appimage.sh
+          ./packaging/linux/build-appimage.sh ./publish . 1.0.0
+
+      - name: Upload .deb Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-ubuntu-deb
+          path: ./DGVisualizer-linux-x64.deb
+
+      - name: Upload AppImage Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-ubuntu-appimage
+          path: ./DGVisualizer-x86_64.AppImage
