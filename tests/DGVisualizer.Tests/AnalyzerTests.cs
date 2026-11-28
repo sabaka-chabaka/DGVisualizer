@@ -54,17 +54,6 @@ public class AnalyzerTests
     }
 
     [Fact]
-    public async Task AnalyzeSolution_InvalidExtension_ThrowsFileNotFoundException()
-    {
-        using var tempDir = new TestDirectory();
-        var slnPath = tempDir.CreateFile("Solution.sln", "<Solution />");
-
-        await Assert.ThrowsAsync<FileNotFoundException>(() =>
-            Analyzer.Analyzer.AnalyzeSolution(slnPath, TestContext.Current.CancellationToken));
-    }
-
-
-    [Fact]
     public async Task AnalyzeSolution_EmptySolution_ReturnsEmptyTree()
     {
         using var tempDir = new TestDirectory();

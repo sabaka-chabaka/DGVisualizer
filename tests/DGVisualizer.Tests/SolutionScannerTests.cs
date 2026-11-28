@@ -21,6 +21,50 @@ public class SolutionScannerTests
     }
 
     [Fact]
+    public async Task LoadSolutionAsync_ValidSln_ReturnsSolution()
+    {
+        using var tempDir = new TestDirectory();
+        var slnPath = tempDir.CreateFile("Test.sln", """
+                                                     Microsoft Visual Studio Solution File, Format Version 12.00
+                                                     # Visual Studio Version 17
+                                                     VisualStudioVersion = 17.10.35027.167
+                                                     MinimumVisualStudioVersion = 10.0.40219.1
+                                                     Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyApp", "MyApp\MyApp.csproj", "{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}"
+                                                     EndProject
+                                                     Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyApp.Tests", "MyApp.Tests\MyApp.Tests.csproj", "{2150E333-8FDC-42A3-9474-1A3956D46DE8}"
+                                                     EndProject
+                                                     Global
+                                                     	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+                                                     		Debug|Any CPU = Debug|Any CPU
+                                                     		Release|Any CPU = Release|Any CPU
+                                                     	EndGlobalSection
+                                                     	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+                                                     		{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+                                                     		{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}.Debug|Any CPU.Build.0 = Debug|Any CPU
+                                                     		{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}.Release|Any CPU.ActiveCfg = Release|Any CPU
+                                                     		{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}.Release|Any CPU.Build.0 = Release|Any CPU
+                                                     		{2150E333-8FDC-42A3-9474-1A3956D46DE8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+                                                     		{2150E333-8FDC-42A3-9474-1A3956D46DE8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+                                                     		{2150E333-8FDC-42A3-9474-1A3956D46DE8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+                                                     		{2150E333-8FDC-42A3-9474-1A3956D46DE8}.Release|Any CPU.Build.0 = Release|Any CPU
+                                                     	EndGlobalSection
+                                                     	GlobalSection(SolutionProperties) = preSolution
+                                                     		HideSolutionNode = FALSE
+                                                     	EndGlobalSection
+                                                     	GlobalSection(ExtensibilityGlobals) = postSolution
+                                                     		SolutionGuid = {E412F911-3C4A-4B89-9D1A-7C8B1E2F3A4D}
+                                                     	EndGlobalSection
+                                                     EndGlobal
+                                                     
+                                                     """);
+        
+        var solution = await SolutionScanner.LoadSolutionAsync(slnPath, TestContext.Current.CancellationToken);
+        
+        Assert.NotNull(solution);
+        Assert.Equal(2, solution.SolutionProjects.Count);
+    }
+
+    [Fact]
     public async Task LoadSolutionAsync_NonExistentFile_ThrowsFileNotFoundException()
     {
         var nonExistentPath = Path.Combine(Path.GetTempPath(), $"NonExistent_{Guid.NewGuid():N}.slnx");
@@ -33,7 +77,6 @@ public class SolutionScannerTests
     }
 
     [Theory]
-    [InlineData("Test.sln")]
     [InlineData("Test.txt")]
     [InlineData("Test.xml")]
     [InlineData("Test")]
@@ -45,7 +88,7 @@ public class SolutionScannerTests
         var exception = await Assert.ThrowsAsync<FileNotFoundException>(() =>
             SolutionScanner.LoadSolutionAsync(filePath, TestContext.Current.CancellationToken));
 
-        Assert.Contains("Solution file not found or it's not slnx", exception.Message);
+        Assert.Contains("Solution file not found or it's not sln", exception.Message);
         Assert.Equal(filePath, exception.FileName);
     }
 

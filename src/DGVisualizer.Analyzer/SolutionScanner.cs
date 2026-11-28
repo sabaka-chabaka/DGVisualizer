@@ -7,12 +7,17 @@ internal static class SolutionScanner
 {
     internal static Task<SolutionModel> LoadSolutionAsync(string path, CancellationToken ct = default)
     {
-        if (!File.Exists(path) || !Path.GetExtension(path).Equals(".slnx", StringComparison.OrdinalIgnoreCase))
+        if (!File.Exists(path))
         {
             throw new FileNotFoundException("Solution file not found or it's not slnx", path);
         }
         
-        return SolutionSerializers.SlnXml.OpenAsync(path, ct);
+        return Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".slnx" => SolutionSerializers.SlnXml.OpenAsync(path, ct),
+            ".sln" => SolutionSerializers.SlnFileV12.OpenAsync(path, ct),
+            _ => throw new FileNotFoundException("Solution file not found or it's not sln", path)
+        };
     }
 
     internal static List<string> GetProjectsPaths(SolutionModel solution, string solutionPath)
