@@ -22,11 +22,15 @@ public partial class GraphEdgeViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isHighlighted;
 
+    [ObservableProperty]
+    private bool _isInCycle;
+
     public GraphEdgeViewModel(GraphEdgeModel model)
     {
         Model = model;
         _pathData = model.PathData;
         _arrowData = model.ArrowData;
+        _isInCycle = model.IsInCycle;
     }
 
     public void UpdateGeometry(string pathData, string arrowData)

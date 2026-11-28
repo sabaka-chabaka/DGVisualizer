@@ -90,6 +90,8 @@ public static class GraphLayoutBuilder
         double TransformX(double msaglX) => msaglX - minX + Padding;
         double TransformY(double msaglY) => maxY - msaglY + Padding;
 
+        var (cycleNodes, cycleEdges) = DetectCycles(allUnits);
+
         var resultNodes = new List<Models.GraphNodeModel>();
         foreach (var (path, unit) in allUnits)
         {
@@ -107,7 +109,8 @@ public static class GraphLayoutBuilder
                 X = x,
                 Y = y,
                 Width = NodeWidth,
-                Height = NodeHeight
+                Height = NodeHeight,
+                IsInCycle = cycleNodes.Contains(path)
             });
         }
 
@@ -126,7 +129,8 @@ public static class GraphLayoutBuilder
                 SourceId = source,
                 TargetId = target,
                 PathData = pathData,
-                ArrowData = arrowData
+                ArrowData = arrowData,
+                IsInCycle = cycleEdges.Contains((source, target))
             });
         }
 
@@ -137,6 +141,61 @@ public static class GraphLayoutBuilder
             TotalWidth = bboxWidth + Padding * 2,
             TotalHeight = bboxHeight + Padding * 2
         };
+    }
+
+    public static (HashSet<string> cycleNodes, HashSet<(string Source, string Target)> cycleEdges) DetectCycles(
+        IReadOnlyDictionary<string, TreeUnit> allUnits)
+    {
+        var cycleNodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var cycleEdges = new HashSet<(string Source, string Target)>();
+
+        var visited = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); // 0 = unvisited, 1 = visiting, 2 = visited
+        var recursionStack = new List<string>();
+
+        void Dfs(string current)
+        {
+            visited[current] = 1;
+            recursionStack.Add(current);
+
+            if (allUnits.TryGetValue(current, out var unit))
+            {
+                foreach (var dep in unit.Dependencies)
+                {
+                    var depPath = dep.Path;
+                    if (!visited.TryGetValue(depPath, out var state) || state == 0)
+                    {
+                        Dfs(depPath);
+                    }
+                    else if (state == 1)
+                    {
+                        // Found a cycle from current to depPath
+                        var cycleStartIndex = recursionStack.FindIndex(p => string.Equals(p, depPath, StringComparison.OrdinalIgnoreCase));
+                        if (cycleStartIndex >= 0)
+                        {
+                            for (var i = cycleStartIndex; i < recursionStack.Count; i++)
+                            {
+                                cycleNodes.Add(recursionStack[i]);
+                                var next = (i + 1 < recursionStack.Count) ? recursionStack[i + 1] : depPath;
+                                cycleEdges.Add((recursionStack[i], next));
+                            }
+                        }
+                    }
+                }
+            }
+
+            recursionStack.RemoveAt(recursionStack.Count - 1);
+            visited[current] = 2;
+        }
+
+        foreach (var path in allUnits.Keys)
+        {
+            if (!visited.TryGetValue(path, out var state) || state == 0)
+            {
+                Dfs(path);
+            }
+        }
+
+        return (cycleNodes, cycleEdges);
     }
 
     public static (string pathData, string arrowData) CalculateEdgeData(

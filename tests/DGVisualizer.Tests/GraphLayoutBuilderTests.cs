@@ -137,4 +137,61 @@ public class GraphLayoutBuilderTests
         Assert.StartsWith("M ", edgeVm.ArrowData);
         Assert.EndsWith("Z", edgeVm.ArrowData);
     }
+
+    [Fact]
+    public void BuildLayout_CircularDependency_MarksCycleNodesAndEdges()
+    {
+        var nodeA = new TreeUnit("A.csproj", []);
+        var nodeB = new TreeUnit("B.csproj", []);
+        var nodeC = new TreeUnit("C.csproj", []);
+
+        nodeA.Dependencies.Add(nodeB);
+        nodeB.Dependencies.Add(nodeC);
+        nodeC.Dependencies.Add(nodeA);
+
+        var data = GraphLayoutBuilder.BuildLayout([nodeA]);
+
+        Assert.Equal(3, data.Nodes.Count);
+        Assert.Equal(3, data.Edges.Count);
+
+        Assert.All(data.Nodes, n => Assert.True(n.IsInCycle));
+        Assert.All(data.Edges, e => Assert.True(e.IsInCycle));
+    }
+
+    [Fact]
+    public void BuildLayout_PartialCycle_OnlyMarksNodesAndEdgesInCycle()
+    {
+        var root = new TreeUnit("Root.csproj", []);
+        var nodeA = new TreeUnit("A.csproj", []);
+        var nodeB = new TreeUnit("B.csproj", []);
+        var leaf = new TreeUnit("Leaf.csproj", []);
+
+        // Root -> A <-> B -> Leaf
+        root.Dependencies.Add(nodeA);
+        nodeA.Dependencies.Add(nodeB);
+        nodeB.Dependencies.Add(nodeA);
+        nodeB.Dependencies.Add(leaf);
+
+        var data = GraphLayoutBuilder.BuildLayout([root]);
+
+        var rootNode = Assert.Single(data.Nodes, n => n.ProjectName == "Root");
+        var aNode = Assert.Single(data.Nodes, n => n.ProjectName == "A");
+        var bNode = Assert.Single(data.Nodes, n => n.ProjectName == "B");
+        var leafNode = Assert.Single(data.Nodes, n => n.ProjectName == "Leaf");
+
+        Assert.False(rootNode.IsInCycle);
+        Assert.False(leafNode.IsInCycle);
+        Assert.True(aNode.IsInCycle);
+        Assert.True(bNode.IsInCycle);
+
+        var rootToA = Assert.Single(data.Edges, e => e.SourceId == "Root.csproj" && e.TargetId == "A.csproj");
+        var aToB = Assert.Single(data.Edges, e => e.SourceId == "A.csproj" && e.TargetId == "B.csproj");
+        var bToA = Assert.Single(data.Edges, e => e.SourceId == "B.csproj" && e.TargetId == "A.csproj");
+        var bToLeaf = Assert.Single(data.Edges, e => e.SourceId == "B.csproj" && e.TargetId == "Leaf.csproj");
+
+        Assert.False(rootToA.IsInCycle);
+        Assert.False(bToLeaf.IsInCycle);
+        Assert.True(aToB.IsInCycle);
+        Assert.True(bToA.IsInCycle);
+    }
 }

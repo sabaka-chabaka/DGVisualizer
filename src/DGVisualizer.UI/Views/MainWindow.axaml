@@ -103,7 +103,8 @@
                             <DataTemplate x:DataType="vm:GraphEdgeViewModel">
                                 <Canvas Opacity="{Binding Opacity}">
                                     <Path Data="{Binding PathData}"
-                                          Classes.highlighted="{Binding IsHighlighted}">
+                                          Classes.highlighted="{Binding IsHighlighted}"
+                                          Classes.cycle="{Binding IsInCycle}">
                                         <Path.Styles>
                                             <Style Selector="Path">
                                                 <Setter Property="Stroke" Value="#5F6368" />
@@ -111,20 +112,35 @@
                                                 <Setter Property="StrokeLineCap" Value="Round" />
                                                 <Setter Property="StrokeJoin" Value="Round" />
                                             </Style>
+                                            <Style Selector="Path.cycle">
+                                                <Setter Property="Stroke" Value="#F28B82" />
+                                                <Setter Property="StrokeThickness" Value="2.5" />
+                                            </Style>
                                             <Style Selector="Path.highlighted">
                                                 <Setter Property="Stroke" Value="#8AB4F8" />
+                                                <Setter Property="StrokeThickness" Value="3" />
+                                            </Style>
+                                            <Style Selector="Path.cycle.highlighted">
+                                                <Setter Property="Stroke" Value="#F28B82" />
                                                 <Setter Property="StrokeThickness" Value="3" />
                                             </Style>
                                         </Path.Styles>
                                     </Path>
                                     <Path Data="{Binding ArrowData}"
-                                          Classes.highlighted="{Binding IsHighlighted}">
+                                          Classes.highlighted="{Binding IsHighlighted}"
+                                          Classes.cycle="{Binding IsInCycle}">
                                         <Path.Styles>
                                             <Style Selector="Path">
                                                 <Setter Property="Fill" Value="#5F6368" />
                                             </Style>
+                                            <Style Selector="Path.cycle">
+                                                <Setter Property="Fill" Value="#F28B82" />
+                                            </Style>
                                             <Style Selector="Path.highlighted">
                                                 <Setter Property="Fill" Value="#8AB4F8" />
+                                            </Style>
+                                            <Style Selector="Path.cycle.highlighted">
+                                                <Setter Property="Fill" Value="#F28B82" />
                                             </Style>
                                         </Path.Styles>
                                     </Path>
@@ -157,6 +173,7 @@
                                         Cursor="Hand"
                                         ToolTip.Tip="{Binding FullPath}"
                                         Classes.highlighted="{Binding IsHighlighted}"
+                                        Classes.cycle="{Binding IsInCycle}"
                                         PointerPressed="OnNodePointerPressed"
                                         PointerMoved="OnNodePointerMoved"
                                         PointerReleased="OnNodePointerReleased"
@@ -170,11 +187,23 @@
                                             <Setter Property="BorderThickness" Value="1.5" />
                                             <Setter Property="BoxShadow" Value="0 2 8 0 #40000000" />
                                         </Style>
+                                        <Style Selector="Border.cycle">
+                                            <Setter Property="Background" Value="#381E20" />
+                                            <Setter Property="BorderBrush" Value="#F28B82" />
+                                            <Setter Property="BorderThickness" Value="1.5" />
+                                            <Setter Property="BoxShadow" Value="0 0 10 1 #66F28B82" />
+                                        </Style>
                                         <Style Selector="Border.highlighted">
                                             <Setter Property="Background" Value="#1E293B" />
                                             <Setter Property="BorderBrush" Value="#8AB4F8" />
                                             <Setter Property="BorderThickness" Value="2" />
                                             <Setter Property="BoxShadow" Value="0 0 12 2 #668AB4F8" />
+                                        </Style>
+                                        <Style Selector="Border.cycle.highlighted">
+                                            <Setter Property="Background" Value="#4C2326" />
+                                            <Setter Property="BorderBrush" Value="#F28B82" />
+                                            <Setter Property="BorderThickness" Value="2" />
+                                            <Setter Property="BoxShadow" Value="0 0 14 2 #99F28B82" />
                                         </Style>
                                     </Border.Styles>
 
