@@ -25,11 +25,15 @@ public partial class GraphNodeViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isHighlighted;
 
+    [ObservableProperty]
+    private bool _isInCycle;
+
     public GraphNodeViewModel(GraphNodeModel model)
     {
         Model = model;
         _x = model.X;
         _y = model.Y;
+        _isInCycle = model.IsInCycle;
     }
 
     public void UpdatePosition(double x, double y)
