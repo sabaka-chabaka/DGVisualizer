@@ -2,7 +2,7 @@
 
 > An interactive C# project dependency graph visualizer for modern Visual Studio / Rider solutions (`.slnx`), built with **Avalonia UI** and **MSAGL**.
 
-[![.NET](https://img.shields.io/badge/.NET-9.0-blue.svg)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-11.0-blue.svg)](https://dotnet.microsoft.com/)
 [![Avalonia UI](https://img.shields.io/badge/Avalonia-12-purple.svg)](https://avaloniaui.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 

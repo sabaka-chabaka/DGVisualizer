@@ -6,6 +6,10 @@ namespace DGVisualizer.Tests;
 
 public class GraphLayoutBuilderTests
 {
+    private static readonly string CorePath = Path.Combine(Path.GetTempPath(), "Projects", "Core", "Core.csproj");
+    private static readonly string AppPath = Path.Combine(Path.GetTempPath(), "Projects", "App", "App.csproj");
+    private static readonly string UtilPath = Path.Combine(Path.GetTempPath(), "Projects", "Util", "Util.csproj");
+
     [Fact]
     public void BuildLayout_EmptyTree_ReturnsEmptyData()
     {
@@ -20,16 +24,16 @@ public class GraphLayoutBuilderTests
     [Fact]
     public void BuildLayout_SimpleDependencyTree_ReturnsCorrectNodesAndEdges()
     {
-        var core = new TreeUnit(@"C:\Projects\Core\Core.csproj", []);
-        var app = new TreeUnit(@"C:\Projects\App\App.csproj", [core]);
+        var core = new TreeUnit(CorePath, []);
+        var app = new TreeUnit(AppPath, [core]);
         var data = GraphLayoutBuilder.BuildLayout([app, core]);
 
         Assert.Equal(2, data.Nodes.Count);
         Assert.Single(data.Edges);
 
         var edge = data.Edges[0];
-        Assert.Equal(@"C:\Projects\App\App.csproj", edge.SourceId);
-        Assert.Equal(@"C:\Projects\Core\Core.csproj", edge.TargetId);
+        Assert.Equal(AppPath, edge.SourceId);
+        Assert.Equal(CorePath, edge.TargetId);
         Assert.StartsWith("M ", edge.PathData);
         Assert.Contains(" C ", edge.PathData);
         Assert.StartsWith("M ", edge.ArrowData);
@@ -48,9 +52,9 @@ public class GraphLayoutBuilderTests
     [Fact]
     public void MainViewModel_Highlighting_HighlightsTargetNodesAndOutgoingEdges()
     {
-        var core = new TreeUnit(@"C:\Projects\Core\Core.csproj", []);
-        var util = new TreeUnit(@"C:\Projects\Util\Util.csproj", []);
-        var app = new TreeUnit(@"C:\Projects\App\App.csproj", [core]);
+        var core = new TreeUnit(CorePath, []);
+        var util = new TreeUnit(UtilPath, []);
+        var app = new TreeUnit(AppPath, [core]);
 
         var data = GraphLayoutBuilder.BuildLayout([app, core, util]);
 
@@ -95,8 +99,8 @@ public class GraphLayoutBuilderTests
     [Fact]
     public void MainViewModel_MoveNode_UpdatesNodePositionAndEdgeGeometry()
     {
-        var core = new TreeUnit(@"C:\Projects\Core\Core.csproj", []);
-        var app = new TreeUnit(@"C:\Projects\App\App.csproj", [core]);
+        var core = new TreeUnit(CorePath, []);
+        var app = new TreeUnit(AppPath, [core]);
 
         var data = GraphLayoutBuilder.BuildLayout([app, core]);
 

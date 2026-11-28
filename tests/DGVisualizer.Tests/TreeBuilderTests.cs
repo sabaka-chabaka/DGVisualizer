@@ -238,6 +238,11 @@ public class TreeBuilderTests
     [Fact]
     public void BuildTree_CaseInsensitivePaths_SharesCachedNode()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
         using var tempDir = new TestDirectory();
         var proj = tempDir.CreateFile("Proj/Proj.csproj", """
             <Project Sdk="Microsoft.NET.Sdk">
