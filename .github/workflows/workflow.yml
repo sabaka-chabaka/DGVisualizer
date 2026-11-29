@@ -49,9 +49,10 @@ jobs:
         run: dotnet build -c Release --no-restore
         
       - name: Test
-        run: dotnet test -c Release --no-build -- --report-xunit --report-xunit-filename test-results.xml --results-directory ./TestResults
+        run: dotnet test -c Release --no-build --report-xunit --report-xunit-filename test-results.xml --results-directory ./TestResults
 
-      - name: Generate self-contained HTML report
+      - name: Generate self-contained HTML report  
+        if: always()
         uses: sabaka-chabaka/xunit-html-report-action@v1
         with:
           reports-path: 'TestResults/**/*.xml'
@@ -62,7 +63,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: xunit-html-report
+          name: xunit-html-report-ubuntu
           path: artifacts/xunit-report.html
         
   publish-ubuntu:
@@ -137,6 +138,7 @@ jobs:
         run: dotnet test -c Release --no-build -- --report-xunit --report-xunit-filename test-results.xml --results-directory ./TestResults  
         
       - name: Generate self-contained HTML report
+        if: always()
         uses: sabaka-chabaka/xunit-html-report-action@v1
         with:
           reports-path: 'TestResults/**/*.xml'
@@ -147,7 +149,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: xunit-html-report
+          name: xunit-html-report-windows
           path: artifacts/xunit-report.html
         
   publish-windows:

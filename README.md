@@ -5,7 +5,7 @@
 [![.NET](https://img.shields.io/badge/.NET-11.0-blue.svg)](https://dotnet.microsoft.com/)
 [![Avalonia UI](https://img.shields.io/badge/Avalonia-12-purple.svg)](https://avaloniaui.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
+[![CI](https://github.com/sabaka-chabaka/DGVisualizer/actions/workflows/workflow.yml/badge.svg?branch=master)](https://github.com/sabaka-chabaka/DGVisualizer/actions/workflows/workflow.yml)
 ---
 
 ## 📸 Preview
@@ -40,11 +40,13 @@
 ### Prerequisites
 - [.NET SDK 11.0+](https://dotnet.microsoft.com/download)
 
+## So you can install it in Releases or 👇
+
 ### Build and Run
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/DGVisualizer.git
+   git clone https://github.com/sabaka-chabaka/DGVisualizer.git
    cd DGVisualizer
    ```
 
