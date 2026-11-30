@@ -1,0 +1,30 @@
+using System.Globalization;
+
+namespace DGVisualizer.UI.Localization;
+
+public static class Localization
+{
+    const string FallbackCulture = "en";
+    
+    static readonly List<LocalizationUnit> Units = 
+    [
+        new("en", LocalizationType.OpenButton, "Open solution"),
+        new("en", LocalizationType.ProcessingBar, "Loading and constructing graph..."),
+        
+        new("ru", LocalizationType.OpenButton, "Открыть решение"),
+        new("ru", LocalizationType.ProcessingBar, "Загружаем и строим дерево..."),
+    ];
+
+    public static string? GetString(LocalizationType type, string? culture = null)
+    {
+        var targetCulture = culture ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+        var value = Units.FirstOrDefault(u => u.Type == type && u.Iso == targetCulture)?.Value;
+        if (value != null || targetCulture == FallbackCulture)
+        {
+            return value;
+        }
+
+        return Units.FirstOrDefault(u => u.Type == type && u.Iso == FallbackCulture)?.Value;
+    }
+}
