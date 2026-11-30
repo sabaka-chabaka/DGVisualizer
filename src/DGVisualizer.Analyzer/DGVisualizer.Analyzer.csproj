@@ -14,7 +14,8 @@
     
     <ItemGroup>
         <InternalsVisibleTo Include="DGVisualizer.Tests"/>
-        <InternalsVisibleTo Include="DGVisualizer.UI"/> 
+        <InternalsVisibleTo Include="DGVisualizer.UI"/>
+        <InternalsVisibleTo Include="DGVisualizer.Benchmarks"/>
     </ItemGroup>
 
 </Project>

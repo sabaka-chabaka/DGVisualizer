@@ -1,5 +1,9 @@
 name: DGVisualizer CI
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push: 
     branches:
@@ -26,7 +30,7 @@ jobs:
         run: dotnet restore
         
       - name: Build
-        run: dotnet build -c Release --no-restore
+        run: dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=true
         
   test-ubuntu:
     name: Test Solution (Ubuntu)
@@ -112,7 +116,7 @@ jobs:
         run: dotnet restore
 
       - name: Build
-        run: dotnet build -c Release --no-restore
+        run: dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=true
         
   test-windows:
     name: Test Solution (Windows)
@@ -245,3 +249,116 @@ jobs:
         with:
           name: installer-ubuntu-appimage
           path: ./DGVisualizer-x86_64.AppImage
+          
+  benchmarks:
+    name: Benchmarks (Ubuntu)
+    runs-on: ubuntu-latest
+    needs: test-ubuntu
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Run BenchmarkDotNet
+        run: dotnet run -c Release --project benchmarks/DGVisualizer.Benchmarks/DGVisualizer.Benchmarks.csproj --no-restore -- --filter "*SolutionGraphBenchmarks*" --exporters json
+
+      - name: Upload Benchmark Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-results
+          path: BenchmarkDotNet.Artifacts/results/*.json
+          
+  sbom:
+    name: Generate SBOM (Ubuntu)
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Generate SBOM (CycloneDX JSON)
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: artifacts/sbom.cdx.json
+
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-cyclonedx
+          path: artifacts/sbom.cdx.json
+          
+  nuget-audit:
+    name: Audit Vulnerable NuGet Packages (Ubuntu)
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Audit NuGet packages and write summary
+        run: |
+          OUTPUT=$(dotnet list package --vulnerable --include-transitive)
+          {
+            echo "## NuGet Vulnerability Audit"
+            echo '```text'
+            echo "$OUTPUT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          
+  codeql:
+    name: CodeQL Analysis (Ubuntu)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+
+      - name: Restore & Build Solution
+        run: |
+          dotnet restore
+          dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=true
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:csharp"
