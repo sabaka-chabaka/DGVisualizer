@@ -95,3 +95,9 @@ The solution is divided into modular components:
 - **MSBuild Runtime Isolation:** Early registration via `MSBuildLocator.RegisterDefaults()` prior to loading any MSBuild types, along with `ExcludeAssets="runtime"` on `Microsoft.Build` packages to prevent runtime DLL version conflicts.
 - **MSAGL to Avalonia Coordinate Transformation:** Inversion of MSAGL's Cartesian bottom-up $Y$-axis to Avalonia's screen top-down coordinate space (`Canvas.Top`), with appropriate surface normal adjustments.
 - **High-Performance Drag-and-Drop:** Card repositioning triggers localized recalculation strictly for incident edges (`CalculateEdgeData`), bypassing expensive full MSAGL layout recomputations.
+
+---
+
+<p align="center">
+  Part of <a href="https://github.com/sabaka-chabaka"><b>sabaka-chabaka's community</b></a> 🐾
+</p>
