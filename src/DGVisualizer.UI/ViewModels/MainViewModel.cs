@@ -25,6 +25,9 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private double _canvasHeight = 600;
 
+    [ObservableProperty] 
+    private bool _isCycle;
+
     public ObservableCollection<GraphNodeViewModel> Nodes { get; } = [];
     public ObservableCollection<GraphEdgeViewModel> Edges { get; } = [];
 
@@ -110,6 +113,7 @@ public partial class MainViewModel : ViewModelBase
             CanvasWidth = Math.Max(800, graphData.TotalWidth);
             CanvasHeight = Math.Max(600, graphData.TotalHeight);
             SolutionName = Path.GetFileName(filePath);
+            IsCycle = graphData.Nodes.Any(x => x.IsInCycle);
         }
         catch (Exception ex)
         {

@@ -40,16 +40,24 @@
                             Orientation="Horizontal"
                             Spacing="10"
                             Margin="20,0,0,0"
-                            VerticalAlignment="Center"
-                            IsVisible="{Binding IsLoading}">
+                            VerticalAlignment="Center">
                     <ProgressBar IsIndeterminate="True"
                                  Width="120"
                                  Height="4"
-                                 VerticalAlignment="Center" />
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding IsLoading}" />
                     <TextBlock Text="{ext:Localization ProcessingBar}"
                                Foreground="#9AA0A6"
                                FontSize="13"
-                               VerticalAlignment="Center" />
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding IsLoading}"
+                               />
+                    <TextBlock Text="{ext:Localization CircularDependencyWarning}"
+                               Foreground="#FFB730"
+                               FontSize="13"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding IsCycle}"
+                                />
                 </StackPanel>
 
                 <TextBlock Grid.Column="2"
