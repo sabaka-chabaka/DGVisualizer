@@ -293,6 +293,9 @@ jobs:
       - name: Restore Solution
         run: dotnet restore
 
+      - name: Create artifacts directory
+        run: mkdir -p artifacts
+
       - name: Generate SBOM (CycloneDX JSON)
         uses: anchore/sbom-action@v0
         with:
