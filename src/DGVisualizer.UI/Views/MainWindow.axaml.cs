@@ -28,13 +28,13 @@ public partial class MainWindow : Window
             {
                 var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
                 {
-                    Title = "Select .slnx solution file",
+                    Title = "Select .slnx or .sln solution file",
                     AllowMultiple = false,
                     FileTypeFilter =
                     [
-                        new FilePickerFileType("Solution XML (*.slnx)")
+                        new FilePickerFileType("Solution XML (*.slnx *.sln)")
                         {
-                            Patterns = ["*.slnx"]
+                            Patterns = ["*.slnx", "*.sln"]
                         }
                     ]
                 });
