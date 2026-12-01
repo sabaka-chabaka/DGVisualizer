@@ -9,13 +9,14 @@
         x:Class="DGVisualizer.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Dependency Graph Visualizer (.slnx)">
+        Title="Dependency Graph Visualizer (.slnx)"
+        DragDrop.AllowDrop="True">
 
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,*" Background="Transparent">
         <Border Grid.Row="0"
                 Background="#202124"
                 BorderBrush="#3C4043"
