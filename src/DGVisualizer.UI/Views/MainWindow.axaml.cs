@@ -17,6 +17,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        DragDrop.AddDragOverHandler(this, OnDragOver);
+        DragDrop.AddDropHandler(this, OnDrop);
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -124,5 +127,24 @@ public partial class MainWindow : Window
         {
             mainVm.HoverNode(null);
         }
+    }
+
+    private void OnDragOver(object? sender, DragEventArgs e)
+    {
+        var file = e.DataTransfer.TryGetFile();
+        e.DragEffects = file != null ? DragDropEffects.Copy : DragDropEffects.None;
+    }
+
+    private async void OnDrop(object? sender, DragEventArgs e)
+    {
+        try
+        {
+            var file = e.DataTransfer.TryGetFile();
+            if (file != null && DataContext is MainViewModel vm)
+            {
+                await vm.LoadSolutionFileAsync(file.Path.LocalPath);
+            }
+        }
+        catch { /* */ }
     }
 }
