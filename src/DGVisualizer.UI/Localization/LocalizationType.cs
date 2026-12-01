@@ -4,5 +4,6 @@ public enum LocalizationType
 {
     OpenButton,
     ProcessingBar,
-    CircularDependencyWarning
+    CircularDependencyWarning,
+    FilePickerTitle
 }
