@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using DGVisualizer.UI.Localization;
 using DGVisualizer.UI.ViewModels;
 
 namespace DGVisualizer.UI.Views;
@@ -28,11 +29,11 @@ public partial class MainWindow : Window
             {
                 var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
                 {
-                    Title = "Select .slnx or .sln solution file",
+                    Title = Localization.Localization.GetString(LocalizationType.FilePickerTitle),
                     AllowMultiple = false,
                     FileTypeFilter =
                     [
-                        new FilePickerFileType("Solution XML (*.slnx *.sln)")
+                        new FilePickerFileType("Solution (*.slnx *.sln)")
                         {
                             Patterns = ["*.slnx", "*.sln"]
                         }
