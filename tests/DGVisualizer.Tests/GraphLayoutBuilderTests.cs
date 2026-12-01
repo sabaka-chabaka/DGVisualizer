@@ -1,4 +1,5 @@
 using DGVisualizer.Analyzer;
+using DGVisualizer.UI.Models;
 using DGVisualizer.UI.Services;
 using DGVisualizer.UI.ViewModels;
 
@@ -136,6 +137,66 @@ public class GraphLayoutBuilderTests
         Assert.Contains(" C ", edgeVm.PathData);
         Assert.StartsWith("M ", edgeVm.ArrowData);
         Assert.EndsWith("Z", edgeVm.ArrowData);
+    }
+
+    private static GraphNodeModel CreateTestNode(string id, double x, double y, double width = 200, double height = 50) =>
+        new()
+        {
+            Id = id,
+            FullPath = id,
+            ProjectName = id,
+            X = x,
+            Y = y,
+            Width = width,
+            Height = height
+        };
+
+    [Fact]
+    public void CalculateEdgeData_SourceAboveTarget_ConnectsBottomToTopWithDownwardFlow()
+    {
+        var source = CreateTestNode("Source", 100, 100);
+        var target = CreateTestNode("Target", 100, 300);
+
+        var (pathData, arrowData) = GraphLayoutBuilder.CalculateEdgeData(source, target);
+
+        // Start should be at bottom of source: X=200, Y=150
+        Assert.StartsWith("M 200.00,150.00", pathData);
+        // End should be at top of target: X=200, Y=300
+        Assert.EndsWith("200.00,300.00", pathData);
+        // Arrow tip should be at top of target: X=200, Y=300
+        Assert.StartsWith("M 200.00,300.00", arrowData);
+    }
+
+    [Fact]
+    public void CalculateEdgeData_SourceBelowTarget_ConnectsTopToBottomWithUpwardFlow()
+    {
+        var source = CreateTestNode("Source", 100, 300);
+        var target = CreateTestNode("Target", 100, 100);
+
+        var (pathData, arrowData) = GraphLayoutBuilder.CalculateEdgeData(source, target);
+
+        // Start should be at top of source: X=200, Y=300
+        Assert.StartsWith("M 200.00,300.00", pathData);
+        // End should be at bottom of target: X=200, Y=150
+        Assert.EndsWith("200.00,150.00", pathData);
+        // Arrow tip should be at bottom of target: X=200, Y=150
+        Assert.StartsWith("M 200.00,150.00", arrowData);
+    }
+
+    [Fact]
+    public void CalculateEdgeData_SourceLeftOfTarget_ConnectsRightToLeft()
+    {
+        var source = CreateTestNode("Source", 100, 100);
+        var target = CreateTestNode("Target", 400, 100);
+
+        var (pathData, arrowData) = GraphLayoutBuilder.CalculateEdgeData(source, target);
+
+        // Start at right side of source: X=300, Y=125
+        Assert.StartsWith("M 300.00,125.00", pathData);
+        // End at left side of target: X=400, Y=125
+        Assert.EndsWith("400.00,125.00", pathData);
+        // Arrow tip at left side of target: X=400, Y=125
+        Assert.StartsWith("M 400.00,125.00", arrowData);
     }
 
     [Fact]

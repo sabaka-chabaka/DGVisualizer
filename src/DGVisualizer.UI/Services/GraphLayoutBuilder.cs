@@ -225,30 +225,34 @@ public static class GraphLayoutBuilder
         {
             if (deltaY > 0)
             {
+                // other is below current
                 return isSource
-                    ? (currentCenterX, current.Y + current.Height, 0, 1)
-                    : (currentCenterX, current.Y, 0, 1);
+                    ? (currentCenterX, current.Y + current.Height, 0, 1)   // exits bottom of source, heading down
+                    : (currentCenterX, current.Y + current.Height, 0, -1); // enters bottom of target, heading up
             }
             else
             {
+                // other is above current
                 return isSource
-                    ? (currentCenterX, current.Y, 0, -1)
-                    : (currentCenterX, current.Y + current.Height, 0, -1);
+                    ? (currentCenterX, current.Y, 0, -1)                  // exits top of source, heading up
+                    : (currentCenterX, current.Y, 0, 1);                  // enters top of target, heading down
             }
         }
         else
         {
             if (deltaX > 0)
             {
+                // other is right of current
                 return isSource
-                    ? (current.X + current.Width, currentCenterY, 1, 0)
-                    : (current.X, currentCenterY, 1, 0);
+                    ? (current.X + current.Width, currentCenterY, 1, 0)   // exits right of source, heading right
+                    : (current.X + current.Width, currentCenterY, -1, 0); // enters right of target, heading left
             }
             else
             {
+                // other is left of current
                 return isSource
-                    ? (current.X, currentCenterY, -1, 0)
-                    : (current.X + current.Width, currentCenterY, -1, 0);
+                    ? (current.X, currentCenterY, -1, 0)                  // exits left of source, heading left
+                    : (current.X, currentCenterY, 1, 0);                  // enters left of target, heading right
             }
         }
     }
