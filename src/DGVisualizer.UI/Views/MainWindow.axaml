@@ -85,7 +85,7 @@
                 <paz:ZoomBorder Name="ZoomBorder"
                                 Stretch="None"
                                 ZoomSpeed="1.2"
-                                PanButton="Left"
+                                PanButton="Right"
                                 Background="Transparent"
                                 ClipToBounds="False"
                                 Focusable="True"
