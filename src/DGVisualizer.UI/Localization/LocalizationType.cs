@@ -5,5 +5,9 @@ public enum LocalizationType
     OpenButton,
     ProcessingBar,
     CircularDependencyWarning,
-    FilePickerTitle
+    FilePickerTitle,
+    SearchWatermark,
+    SearchPrevious,
+    SearchNext,
+    SearchClose
 }

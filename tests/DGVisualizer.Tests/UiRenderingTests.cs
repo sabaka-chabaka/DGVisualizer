@@ -196,4 +196,177 @@ public class UiRenderingTests
         var normalLine = normalPaths.First(p => !string.IsNullOrEmpty(p.Stroke?.ToString()));
         Assert.NotEqual(cycleLine.Stroke?.ToString(), normalLine.Stroke?.ToString());
     }
+
+    [Fact]
+    public void MainViewModel_Search_FiltersAndCyclesMatchesCorrectly()
+    {
+        var vm = new MainViewModel();
+        var node1 = new GraphNodeViewModel(new GraphNodeModel
+        {
+            Id = "Core",
+            ProjectName = "MyProject.Core",
+            FullPath = @"C:\Src\Core.csproj",
+            X = 100,
+            Y = 100,
+            Width = 200,
+            Height = 60
+        });
+        var node2 = new GraphNodeViewModel(new GraphNodeModel
+        {
+            Id = "Common",
+            ProjectName = "MyProject.Common",
+            FullPath = @"C:\Src\Common.csproj",
+            X = 400,
+            Y = 100,
+            Width = 200,
+            Height = 60
+        });
+        var node3 = new GraphNodeViewModel(new GraphNodeModel
+        {
+            Id = "Tests",
+            ProjectName = "MyProject.Tests",
+            FullPath = @"C:\Src\Tests.csproj",
+            X = 700,
+            Y = 100,
+            Width = 200,
+            Height = 60
+        });
+
+        vm.Nodes.Add(node1);
+        vm.Nodes.Add(node2);
+        vm.Nodes.Add(node3);
+
+        GraphNodeViewModel? focusedNode = null;
+        vm.RequestFocusNode += n => focusedNode = n;
+
+        // Initially search closed
+        Assert.False(vm.IsSearchOpen);
+
+        // Open search
+        vm.ToggleSearch();
+        Assert.True(vm.IsSearchOpen);
+
+        // Query matching 2 nodes ("Com" matches Common)
+        vm.SearchQuery = "com";
+        Assert.Single(vm.MatchedNodes);
+        Assert.Equal("1 of 1", vm.SearchMatchCountText);
+        Assert.True(node2.IsSearchMatch);
+        Assert.True(node2.IsActiveSearchMatch);
+        Assert.False(node1.IsSearchMatch);
+        Assert.Same(node2, focusedNode);
+
+        // Query matching multiple nodes ("proj" matches all 3)
+        vm.SearchQuery = "proj";
+        Assert.Equal(3, vm.MatchedNodes.Count);
+        Assert.Equal("1 of 3", vm.SearchMatchCountText);
+        Assert.True(node1.IsActiveSearchMatch);
+        Assert.False(node2.IsActiveSearchMatch);
+        Assert.False(node3.IsActiveSearchMatch);
+        Assert.Same(node1, focusedNode);
+
+        // Cycle next
+        vm.NextSearchMatch();
+        Assert.Equal("2 of 3", vm.SearchMatchCountText);
+        Assert.False(node1.IsActiveSearchMatch);
+        Assert.True(node2.IsActiveSearchMatch);
+        Assert.Same(node2, focusedNode);
+
+        vm.NextSearchMatch();
+        Assert.Equal("3 of 3", vm.SearchMatchCountText);
+        Assert.True(node3.IsActiveSearchMatch);
+        Assert.Same(node3, focusedNode);
+
+        // Cycle next wraps to first
+        vm.NextSearchMatch();
+        Assert.Equal("1 of 3", vm.SearchMatchCountText);
+        Assert.True(node1.IsActiveSearchMatch);
+        Assert.Same(node1, focusedNode);
+
+        // Cycle previous wraps to last
+        vm.PreviousSearchMatch();
+        Assert.Equal("3 of 3", vm.SearchMatchCountText);
+        Assert.True(node3.IsActiveSearchMatch);
+        Assert.Same(node3, focusedNode);
+
+        // Query with no matches
+        vm.SearchQuery = "nonexistent";
+        Assert.Empty(vm.MatchedNodes);
+        Assert.Equal("0 of 0", vm.SearchMatchCountText);
+        Assert.False(node1.IsSearchMatch);
+        Assert.False(node2.IsSearchMatch);
+        Assert.False(node3.IsSearchMatch);
+
+        // Close search resets highlights and query
+        vm.CloseSearch();
+        Assert.False(vm.IsSearchOpen);
+        Assert.Empty(vm.SearchQuery);
+        Assert.Empty(vm.SearchMatchCountText);
+        Assert.Empty(vm.MatchedNodes);
+    }
+
+    [Fact]
+    public void MainWindow_SearchUi_RendersAndAppliesMatchClasses()
+    {
+        EnsureApp();
+
+        var vm = new MainViewModel();
+        var node1 = new GraphNodeViewModel(new GraphNodeModel
+        {
+            Id = "A",
+            ProjectName = "ProjectA",
+            FullPath = @"C:\Test\ProjectA.csproj",
+            X = 50,
+            Y = 50,
+            Width = 200,
+            Height = 60
+        });
+        var node2 = new GraphNodeViewModel(new GraphNodeModel
+        {
+            Id = "B",
+            ProjectName = "ProjectB",
+            FullPath = @"C:\Test\ProjectB.csproj",
+            X = 300,
+            Y = 50,
+            Width = 200,
+            Height = 60
+        });
+
+        vm.Nodes.Add(node1);
+        vm.Nodes.Add(node2);
+
+        var window = new MainWindow
+        {
+            DataContext = vm
+        };
+        window.Show();
+        window.Measure(new Size(1000, 1000));
+        window.Arrange(new Rect(0, 0, 1000, 1000));
+
+        var searchBar = window.FindControl<Border>("SearchBar");
+        Assert.NotNull(searchBar);
+        Assert.False(searchBar.IsVisible);
+
+        // Open search and type query
+        vm.OpenSearch();
+        vm.SearchQuery = "Project";
+
+        Assert.True(searchBar.IsVisible);
+        var matchCountText = window.FindControl<TextBlock>("SearchMatchCount");
+        Assert.NotNull(matchCountText);
+        Assert.Equal("1 of 2", matchCountText.Text);
+
+        var nodeBorders = window.GetVisualDescendants()
+            .OfType<Border>()
+            .Where(b => b.DataContext is GraphNodeViewModel)
+            .ToList();
+        Assert.Equal(2, nodeBorders.Count);
+
+        var border1 = nodeBorders.First(b => ReferenceEquals(b.DataContext, node1));
+        var border2 = nodeBorders.First(b => ReferenceEquals(b.DataContext, node2));
+
+        Assert.Contains("searchMatch", border1.Classes);
+        Assert.Contains("activeMatch", border1.Classes);
+        Assert.Contains("searchMatch", border2.Classes);
+        Assert.DoesNotContain("activeMatch", border2.Classes);
+    }
 }

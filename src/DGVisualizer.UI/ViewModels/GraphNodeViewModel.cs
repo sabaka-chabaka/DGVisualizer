@@ -28,6 +28,12 @@ public partial class GraphNodeViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isInCycle;
 
+    [ObservableProperty]
+    private bool _isSearchMatch;
+
+    [ObservableProperty]
+    private bool _isActiveSearchMatch;
+
     public GraphNodeViewModel(GraphNodeModel model)
     {
         Model = model;

@@ -28,6 +28,23 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] 
     private bool _isCycle;
 
+    [ObservableProperty]
+    private bool _isSearchOpen;
+
+    [ObservableProperty]
+    private string _searchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string _searchMatchCountText = string.Empty;
+
+    private readonly List<GraphNodeViewModel> _matchedNodes = [];
+    public IReadOnlyList<GraphNodeViewModel> MatchedNodes => _matchedNodes;
+
+    [ObservableProperty]
+    private int _currentMatchIndex = -1;
+
+    public event Action<GraphNodeViewModel>? RequestFocusNode;
+
     public ObservableCollection<GraphNodeViewModel> Nodes { get; } = [];
     public ObservableCollection<GraphEdgeViewModel> Edges { get; } = [];
 
@@ -97,6 +114,7 @@ public partial class MainViewModel : ViewModelBase
             Nodes.Clear();
             Edges.Clear();
             _nodeLookup.Clear();
+            CloseSearch();
 
             foreach (var nodeModel in graphData.Nodes)
             {
@@ -230,6 +248,129 @@ public partial class MainViewModel : ViewModelBase
                 node.IsHighlighted = false;
                 node.Opacity = 0.3;
             }
+        }
+    }
+
+    partial void OnSearchQueryChanged(string value)
+    {
+        UpdateSearchResults();
+    }
+
+    [RelayCommand]
+    public void ToggleSearch()
+    {
+        if (IsSearchOpen)
+        {
+            CloseSearch();
+        }
+        else
+        {
+            OpenSearch();
+        }
+    }
+
+    [RelayCommand]
+    public void OpenSearch()
+    {
+        IsSearchOpen = true;
+        UpdateSearchResults();
+    }
+
+    [RelayCommand]
+    public void CloseSearch()
+    {
+        IsSearchOpen = false;
+        SearchQuery = string.Empty;
+        ClearSearchHighlights();
+    }
+
+    [RelayCommand]
+    public void NextSearchMatch()
+    {
+        if (_matchedNodes.Count == 0)
+            return;
+
+        CurrentMatchIndex = (CurrentMatchIndex + 1) % _matchedNodes.Count;
+        ActivateCurrentMatch();
+    }
+
+    [RelayCommand]
+    public void PreviousSearchMatch()
+    {
+        if (_matchedNodes.Count == 0)
+            return;
+
+        CurrentMatchIndex = (CurrentMatchIndex - 1 + _matchedNodes.Count) % _matchedNodes.Count;
+        ActivateCurrentMatch();
+    }
+
+    private void UpdateSearchResults()
+    {
+        _matchedNodes.Clear();
+
+        if (!IsSearchOpen || string.IsNullOrWhiteSpace(SearchQuery))
+        {
+            CurrentMatchIndex = -1;
+            SearchMatchCountText = string.Empty;
+            ClearSearchHighlights();
+            return;
+        }
+
+        var query = SearchQuery.Trim();
+        foreach (var node in Nodes)
+        {
+            var isMatch = node.ProjectName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                          node.FullPath.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+            node.IsSearchMatch = isMatch;
+            node.IsActiveSearchMatch = false;
+
+            if (isMatch)
+            {
+                _matchedNodes.Add(node);
+            }
+        }
+
+        if (_matchedNodes.Count > 0)
+        {
+            CurrentMatchIndex = 0;
+            SearchMatchCountText = $"1 of {_matchedNodes.Count}";
+            ActivateCurrentMatch();
+        }
+        else
+        {
+            CurrentMatchIndex = -1;
+            SearchMatchCountText = "0 of 0";
+        }
+    }
+
+    private void ActivateCurrentMatch()
+    {
+        if (_matchedNodes.Count == 0 || CurrentMatchIndex < 0 || CurrentMatchIndex >= _matchedNodes.Count)
+        {
+            return;
+        }
+
+        SearchMatchCountText = $"{CurrentMatchIndex + 1} of {_matchedNodes.Count}";
+
+        for (int i = 0; i < _matchedNodes.Count; i++)
+        {
+            _matchedNodes[i].IsActiveSearchMatch = (i == CurrentMatchIndex);
+        }
+
+        var activeNode = _matchedNodes[CurrentMatchIndex];
+        RequestFocusNode?.Invoke(activeNode);
+    }
+
+    private void ClearSearchHighlights()
+    {
+        _matchedNodes.Clear();
+        CurrentMatchIndex = -1;
+        SearchMatchCountText = string.Empty;
+        foreach (var node in Nodes)
+        {
+            node.IsSearchMatch = false;
+            node.IsActiveSearchMatch = false;
         }
     }
 }

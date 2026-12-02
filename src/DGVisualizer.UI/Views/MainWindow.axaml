@@ -81,163 +81,249 @@
         </Border>
 
         <Border Grid.Row="1" Background="#18191A" ClipToBounds="True">
-            <paz:ZoomBorder Name="ZoomBorder"
-                            Stretch="None"
-                            ZoomSpeed="1.2"
-                            PanButton="Left"
-                            Background="Transparent"
-                            ClipToBounds="False"
-                            Focusable="True"
-                            VerticalAlignment="Stretch"
-                            HorizontalAlignment="Stretch">
-                <Panel x:Name="GraphCanvas"
-                       Width="{Binding CanvasWidth}"
-                       Height="{Binding CanvasHeight}"
-                       Background="Transparent">
+            <Panel>
+                <paz:ZoomBorder Name="ZoomBorder"
+                                Stretch="None"
+                                ZoomSpeed="1.2"
+                                PanButton="Left"
+                                Background="Transparent"
+                                ClipToBounds="False"
+                                Focusable="True"
+                                VerticalAlignment="Stretch"
+                                HorizontalAlignment="Stretch">
+                    <Panel x:Name="GraphCanvas"
+                           Width="{Binding CanvasWidth}"
+                           Height="{Binding CanvasHeight}"
+                           Background="Transparent">
 
-                    <ItemsControl ItemsSource="{Binding Edges}"
-                                  Width="{Binding CanvasWidth}"
-                                  Height="{Binding CanvasHeight}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.Styles>
-                            <Style Selector="ItemsControl > ContentPresenter">
-                                <Setter Property="Canvas.Left" Value="0" />
-                                <Setter Property="Canvas.Top" Value="0" />
-                            </Style>
-                        </ItemsControl.Styles>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:GraphEdgeViewModel">
-                                <Canvas Opacity="{Binding Opacity}">
-                                    <Path Data="{Binding PathData}"
-                                          Classes.highlighted="{Binding IsHighlighted}"
-                                          Classes.cycle="{Binding IsInCycle}">
-                                        <Path.Styles>
-                                            <Style Selector="Path">
-                                                <Setter Property="Stroke" Value="#5F6368" />
-                                                <Setter Property="StrokeThickness" Value="2" />
-                                                <Setter Property="StrokeLineCap" Value="Round" />
-                                                <Setter Property="StrokeJoin" Value="Round" />
-                                            </Style>
-                                            <Style Selector="Path.cycle">
-                                                <Setter Property="Stroke" Value="#F28B82" />
-                                                <Setter Property="StrokeThickness" Value="2.5" />
-                                            </Style>
-                                            <Style Selector="Path.highlighted">
-                                                <Setter Property="Stroke" Value="#8AB4F8" />
-                                                <Setter Property="StrokeThickness" Value="3" />
-                                            </Style>
-                                            <Style Selector="Path.cycle.highlighted">
-                                                <Setter Property="Stroke" Value="#F28B82" />
-                                                <Setter Property="StrokeThickness" Value="3" />
-                                            </Style>
-                                        </Path.Styles>
-                                    </Path>
-                                    <Path Data="{Binding ArrowData}"
-                                          Classes.highlighted="{Binding IsHighlighted}"
-                                          Classes.cycle="{Binding IsInCycle}">
-                                        <Path.Styles>
-                                            <Style Selector="Path">
-                                                <Setter Property="Fill" Value="#5F6368" />
-                                            </Style>
-                                            <Style Selector="Path.cycle">
-                                                <Setter Property="Fill" Value="#F28B82" />
-                                            </Style>
-                                            <Style Selector="Path.highlighted">
-                                                <Setter Property="Fill" Value="#8AB4F8" />
-                                            </Style>
-                                            <Style Selector="Path.cycle.highlighted">
-                                                <Setter Property="Fill" Value="#F28B82" />
-                                            </Style>
-                                        </Path.Styles>
-                                    </Path>
-                                </Canvas>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Edges}"
+                                      Width="{Binding CanvasWidth}"
+                                      Height="{Binding CanvasHeight}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.Styles>
+                                <Style Selector="ItemsControl > ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="0" />
+                                    <Setter Property="Canvas.Top" Value="0" />
+                                </Style>
+                            </ItemsControl.Styles>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:GraphEdgeViewModel">
+                                    <Canvas Opacity="{Binding Opacity}">
+                                        <Path Data="{Binding PathData}"
+                                              Classes.highlighted="{Binding IsHighlighted}"
+                                              Classes.cycle="{Binding IsInCycle}">
+                                            <Path.Styles>
+                                                <Style Selector="Path">
+                                                    <Setter Property="Stroke" Value="#5F6368" />
+                                                    <Setter Property="StrokeThickness" Value="2" />
+                                                    <Setter Property="StrokeLineCap" Value="Round" />
+                                                    <Setter Property="StrokeJoin" Value="Round" />
+                                                </Style>
+                                                <Style Selector="Path.cycle">
+                                                    <Setter Property="Stroke" Value="#F28B82" />
+                                                    <Setter Property="StrokeThickness" Value="2.5" />
+                                                </Style>
+                                                <Style Selector="Path.highlighted">
+                                                    <Setter Property="Stroke" Value="#8AB4F8" />
+                                                    <Setter Property="StrokeThickness" Value="3" />
+                                                </Style>
+                                                <Style Selector="Path.cycle.highlighted">
+                                                    <Setter Property="Stroke" Value="#F28B82" />
+                                                    <Setter Property="StrokeThickness" Value="3" />
+                                                </Style>
+                                            </Path.Styles>
+                                        </Path>
+                                        <Path Data="{Binding ArrowData}"
+                                              Classes.highlighted="{Binding IsHighlighted}"
+                                              Classes.cycle="{Binding IsInCycle}">
+                                            <Path.Styles>
+                                                <Style Selector="Path">
+                                                    <Setter Property="Fill" Value="#5F6368" />
+                                                </Style>
+                                                <Style Selector="Path.cycle">
+                                                    <Setter Property="Fill" Value="#F28B82" />
+                                                </Style>
+                                                <Style Selector="Path.highlighted">
+                                                    <Setter Property="Fill" Value="#8AB4F8" />
+                                                </Style>
+                                                <Style Selector="Path.cycle.highlighted">
+                                                    <Setter Property="Fill" Value="#F28B82" />
+                                                </Style>
+                                            </Path.Styles>
+                                        </Path>
+                                    </Canvas>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                    <ItemsControl ItemsSource="{Binding Nodes}"
-                                  Width="{Binding CanvasWidth}"
-                                  Height="{Binding CanvasHeight}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.Styles>
-                            <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:GraphNodeViewModel">
-                                <Setter Property="Canvas.Left" Value="{Binding X}" />
-                                <Setter Property="Canvas.Top" Value="{Binding Y}" />
-                            </Style>
-                        </ItemsControl.Styles>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:GraphNodeViewModel">
-                                <Border Width="{Binding Width}"
-                                        Height="{Binding Height}"
-                                        Opacity="{Binding Opacity}"
-                                        CornerRadius="8"
-                                        Padding="12,8"
-                                        Cursor="Hand"
-                                        ToolTip.Tip="{Binding FullPath}"
-                                        Classes.highlighted="{Binding IsHighlighted}"
-                                        Classes.cycle="{Binding IsInCycle}"
-                                        PointerPressed="OnNodePointerPressed"
-                                        PointerMoved="OnNodePointerMoved"
-                                        PointerReleased="OnNodePointerReleased"
-                                        PointerCaptureLost="OnNodePointerCaptureLost"
-                                        PointerEntered="OnNodePointerEntered"
-                                        PointerExited="OnNodePointerExited">
-                                    <Border.Styles>
-                                        <Style Selector="Border">
-                                            <Setter Property="Background" Value="#292A2D" />
-                                            <Setter Property="BorderBrush" Value="#3C4043" />
-                                            <Setter Property="BorderThickness" Value="1.5" />
-                                            <Setter Property="BoxShadow" Value="0 2 8 0 #40000000" />
-                                        </Style>
-                                        <Style Selector="Border.cycle">
-                                            <Setter Property="Background" Value="#381E20" />
-                                            <Setter Property="BorderBrush" Value="#F28B82" />
-                                            <Setter Property="BorderThickness" Value="1.5" />
-                                            <Setter Property="BoxShadow" Value="0 0 10 1 #66F28B82" />
-                                        </Style>
-                                        <Style Selector="Border.highlighted">
-                                            <Setter Property="Background" Value="#1E293B" />
-                                            <Setter Property="BorderBrush" Value="#8AB4F8" />
-                                            <Setter Property="BorderThickness" Value="2" />
-                                            <Setter Property="BoxShadow" Value="0 0 12 2 #668AB4F8" />
-                                        </Style>
-                                        <Style Selector="Border.cycle.highlighted">
-                                            <Setter Property="Background" Value="#4C2326" />
-                                            <Setter Property="BorderBrush" Value="#F28B82" />
-                                            <Setter Property="BorderThickness" Value="2" />
-                                            <Setter Property="BoxShadow" Value="0 0 14 2 #99F28B82" />
-                                        </Style>
-                                    </Border.Styles>
+                        <ItemsControl ItemsSource="{Binding Nodes}"
+                                      Width="{Binding CanvasWidth}"
+                                      Height="{Binding CanvasHeight}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.Styles>
+                                <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:GraphNodeViewModel">
+                                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                </Style>
+                            </ItemsControl.Styles>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:GraphNodeViewModel">
+                                    <Border Width="{Binding Width}"
+                                            Height="{Binding Height}"
+                                            Opacity="{Binding Opacity}"
+                                            CornerRadius="8"
+                                            Padding="12,8"
+                                            Cursor="Hand"
+                                            ToolTip.Tip="{Binding FullPath}"
+                                            Classes.highlighted="{Binding IsHighlighted}"
+                                            Classes.cycle="{Binding IsInCycle}"
+                                            Classes.searchMatch="{Binding IsSearchMatch}"
+                                            Classes.activeMatch="{Binding IsActiveSearchMatch}"
+                                            PointerPressed="OnNodePointerPressed"
+                                            PointerMoved="OnNodePointerMoved"
+                                            PointerReleased="OnNodePointerReleased"
+                                            PointerCaptureLost="OnNodePointerCaptureLost"
+                                            PointerEntered="OnNodePointerEntered"
+                                            PointerExited="OnNodePointerExited">
+                                        <Border.Styles>
+                                            <Style Selector="Border">
+                                                <Setter Property="Background" Value="#292A2D" />
+                                                <Setter Property="BorderBrush" Value="#3C4043" />
+                                                <Setter Property="BorderThickness" Value="1.5" />
+                                                <Setter Property="BoxShadow" Value="0 2 8 0 #40000000" />
+                                            </Style>
+                                            <Style Selector="Border.cycle">
+                                                <Setter Property="Background" Value="#381E20" />
+                                                <Setter Property="BorderBrush" Value="#F28B82" />
+                                                <Setter Property="BorderThickness" Value="1.5" />
+                                                <Setter Property="BoxShadow" Value="0 0 10 1 #66F28B82" />
+                                            </Style>
+                                            <Style Selector="Border.highlighted">
+                                                <Setter Property="Background" Value="#1E293B" />
+                                                <Setter Property="BorderBrush" Value="#8AB4F8" />
+                                                <Setter Property="BorderThickness" Value="2" />
+                                                <Setter Property="BoxShadow" Value="0 0 12 2 #668AB4F8" />
+                                            </Style>
+                                            <Style Selector="Border.cycle.highlighted">
+                                                <Setter Property="Background" Value="#4C2326" />
+                                                <Setter Property="BorderBrush" Value="#F28B82" />
+                                                <Setter Property="BorderThickness" Value="2" />
+                                                <Setter Property="BoxShadow" Value="0 0 14 2 #99F28B82" />
+                                            </Style>
+                                            <Style Selector="Border.searchMatch">
+                                                <Setter Property="BorderBrush" Value="#FDD663" />
+                                                <Setter Property="BorderThickness" Value="2" />
+                                                <Setter Property="BoxShadow" Value="0 0 12 2 #66FDD663" />
+                                            </Style>
+                                            <Style Selector="Border.activeMatch">
+                                                <Setter Property="Background" Value="#3C351B" />
+                                                <Setter Property="BorderBrush" Value="#FF9800" />
+                                                <Setter Property="BorderThickness" Value="3" />
+                                                <Setter Property="BoxShadow" Value="0 0 18 4 #CCFF9800" />
+                                            </Style>
+                                        </Border.Styles>
 
-                                    <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
-                                        <TextBlock Grid.Column="0"
-                                                   Text="📦"
-                                                   FontSize="18"
-                                                   Margin="0,0,10,0"
-                                                   VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding ProjectName}"
-                                                   Foreground="#E8EAED"
-                                                   FontSize="14"
-                                                   FontWeight="SemiBold"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   VerticalAlignment="Center" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                        <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="📦"
+                                                       FontSize="18"
+                                                       Margin="0,0,10,0"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding ProjectName}"
+                                                       Foreground="#E8EAED"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                </Panel>
-            </paz:ZoomBorder>
+                    </Panel>
+                </paz:ZoomBorder>
+
+                <!-- Search Bar Floating in Top-Right Corner -->
+                <Border Name="SearchBar"
+                        IsVisible="{Binding IsSearchOpen}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,16,16,0"
+                        Background="#202124"
+                        BorderBrush="#5F6368"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        BoxShadow="0 4 16 0 #80000000"
+                        Padding="6,4">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBox Name="SearchTextBox"
+                                 Width="200"
+                                 Text="{Binding SearchQuery, Mode=TwoWay}"
+                                 PlaceholderText="{ext:Localization SearchWatermark}"
+                                 Background="#292A2D"
+                                 Foreground="#E8EAED"
+                                 BorderBrush="#3C4043"
+                                 CornerRadius="4"
+                                 Padding="8,6"
+                                 VerticalAlignment="Center" />
+
+                        <TextBlock Name="SearchMatchCount"
+                                   Text="{Binding SearchMatchCountText}"
+                                   Foreground="#9AA0A6"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Margin="4,0"
+                                   MinWidth="48"
+                                   TextAlignment="Center" />
+
+                        <Button Name="PreviousMatchButton"
+                                Command="{Binding PreviousSearchMatchCommand}"
+                                ToolTip.Tip="{ext:Localization SearchPrevious}"
+                                Background="Transparent"
+                                Foreground="#E8EAED"
+                                Padding="6,4"
+                                CornerRadius="4"
+                                Cursor="Hand"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="▲" FontSize="11" VerticalAlignment="Center" />
+                        </Button>
+
+                        <Button Name="NextMatchButton"
+                                Command="{Binding NextSearchMatchCommand}"
+                                ToolTip.Tip="{ext:Localization SearchNext}"
+                                Background="Transparent"
+                                Foreground="#E8EAED"
+                                Padding="6,4"
+                                CornerRadius="4"
+                                Cursor="Hand"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="▼" FontSize="11" VerticalAlignment="Center" />
+                        </Button>
+
+                        <Button Name="CloseSearchButton"
+                                Command="{Binding CloseSearchCommand}"
+                                ToolTip.Tip="{ext:Localization SearchClose}"
+                                Background="Transparent"
+                                Foreground="#9AA0A6"
+                                Padding="6,4"
+                                CornerRadius="4"
+                                Cursor="Hand"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="✕" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Panel>
         </Border>
     </Grid>
 </Window>
