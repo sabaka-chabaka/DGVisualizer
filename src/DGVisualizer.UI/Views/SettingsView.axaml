@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DGVisualizer.UI.ViewModels"
+             xmlns:ext="using:DGVisualizer.UI.Extensions"
+             x:Class="DGVisualizer.UI.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <StackPanel Margin="12" Spacing="16">
+        <TextBlock Text="{ext:Localization SettingsTitle}"
+                   Foreground="#BDC1C6"
+                   FontSize="12"
+                   FontWeight="SemiBold" />
+
+        <Border Background="#292A2D"
+                BorderBrush="#3C4043"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{ext:Localization SettingsTheme}" Foreground="#9AA0A6" FontSize="13" />
+                    <TextBlock Grid.Column="1" Text="{ext:Localization SettingsThemeDark}" Foreground="#E8EAED" FontWeight="SemiBold" FontSize="13" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{ext:Localization SettingsVersion}" Foreground="#9AA0A6" FontSize="13" />
+                    <TextBlock Grid.Column="1" Text="{Binding AppVersion}" Foreground="#E8EAED" FontWeight="SemiBold" FontSize="13" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{ext:Localization SettingsCanvasWidth}" Foreground="#9AA0A6" FontSize="13" />
+                    <TextBlock Grid.Column="1" Text="{Binding Main.CanvasWidth}" Foreground="#E8EAED" FontSize="13" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{ext:Localization SettingsCanvasHeight}" Foreground="#9AA0A6" FontSize="13" />
+                    <TextBlock Grid.Column="1" Text="{Binding Main.CanvasHeight}" Foreground="#E8EAED" FontSize="13" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="{ext:Localization AppSubtitle}"
+                   Foreground="#5F6368"
+                   FontSize="11"
+                   HorizontalAlignment="Center" />
+    </StackPanel>
+</UserControl>

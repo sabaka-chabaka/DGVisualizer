@@ -109,6 +109,13 @@ public partial class MainWindow : Window
                 return;
             }
         }
+
+        if (e.Key == Key.Escape && vm.IsSidePanelOpen)
+        {
+            vm.CloseSidePanel();
+            e.Handled = true;
+            return;
+        }
     }
 
     private void OnRequestFocusNode(GraphNodeViewModel node)

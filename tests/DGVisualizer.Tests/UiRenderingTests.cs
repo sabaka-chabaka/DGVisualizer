@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using DGVisualizer.UI;
@@ -13,13 +14,25 @@ namespace DGVisualizer.Tests;
 
 public class UiRenderingTests
 {
+    private static readonly object AppLock = new();
+
     private static void EnsureApp()
     {
-        if (Application.Current == null)
+        lock (AppLock)
         {
-            AppBuilder.Configure<App>()
-                .UseHeadless(new AvaloniaHeadlessPlatformOptions())
-                .SetupWithoutStarting();
+            if (Application.Current == null)
+            {
+                try
+                {
+                    AppBuilder.Configure<App>()
+                        .UseHeadless(new AvaloniaHeadlessPlatformOptions())
+                        .SetupWithoutStarting();
+                }
+                catch (InvalidOperationException)
+                {
+                    // Already initialized by another test runner
+                }
+            }
         }
     }
 
@@ -368,5 +381,79 @@ public class UiRenderingTests
         Assert.Contains("activeMatch", border1.Classes);
         Assert.Contains("searchMatch", border2.Classes);
         Assert.DoesNotContain("activeMatch", border2.Classes);
+    }
+
+    [Fact]
+    public void MainWindow_EscapeKey_CollapsesSidePanel()
+    {
+        EnsureApp();
+
+        var vm = new MainViewModel();
+        var window = new MainWindow
+        {
+            DataContext = vm
+        };
+        window.Show();
+
+        // Open side panel
+        var item = vm.ActivityBarItems[0];
+        vm.ToggleActivityBarItem(item);
+        Assert.True(vm.IsSidePanelOpen);
+
+        // Press Esc -> side panel collapses
+        window.RaiseEvent(new KeyEventArgs
+        {
+            RoutedEvent = InputElement.KeyDownEvent,
+            Key = Key.Escape
+        });
+
+        Assert.False(vm.IsSidePanelOpen);
+        Assert.Null(vm.ActiveItem);
+    }
+
+    [Fact]
+    public void MainWindow_ActivityBarUi_RendersAndTogglesDrawer()
+    {
+        EnsureApp();
+
+        var vm = new MainViewModel();
+        var window = new MainWindow
+        {
+            DataContext = vm
+        };
+        window.Show();
+        window.Measure(new Size(1000, 700));
+        window.Arrange(new Rect(0, 0, 1000, 700));
+
+        var activityBar = window.FindControl<Border>("ActivityBar");
+        Assert.NotNull(activityBar);
+        Assert.Equal(48.0, activityBar.Width);
+
+        var drawer = window.FindControl<Border>("SidePanelDrawer");
+        Assert.NotNull(drawer);
+        Assert.False(drawer.IsVisible);
+
+        // Click first item to open drawer
+        var firstItem = vm.ActivityBarItems[0];
+        firstItem.ToggleCommand.Execute(null);
+
+        window.Measure(new Size(1000, 700));
+        window.Arrange(new Rect(0, 0, 1000, 700));
+
+        Assert.True(drawer.IsVisible);
+        Assert.Equal(280.0, drawer.Width);
+
+        // Close via CloseSidePanelCommand
+        vm.CloseSidePanelCommand.Execute(null);
+        Assert.False(drawer.IsVisible);
+    }
+
+    [Fact]
+    public void SettingsViewModel_ReturnsAssemblyVersion_V5()
+    {
+        var vm = new MainViewModel();
+        var settingsVm = new SettingsViewModel(vm);
+
+        Assert.Equal("v5", settingsVm.AppVersion);
     }
 }

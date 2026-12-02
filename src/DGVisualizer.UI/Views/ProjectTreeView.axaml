@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DGVisualizer.UI.ViewModels"
+             xmlns:ext="using:DGVisualizer.UI.Extensions"
+             x:Class="DGVisualizer.UI.Views.ProjectTreeView"
+             x:DataType="vm:ProjectTreeViewModel">
+
+    <Grid RowDefinitions="Auto,*" Margin="12">
+        <TextBlock Grid.Row="0"
+                   Text="{ext:Localization ProjectTreeTitle}"
+                   Foreground="#BDC1C6"
+                   FontSize="12"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,8" />
+
+        <TextBlock Grid.Row="1"
+                   Text="{ext:Localization ProjectTreeEmpty}"
+                   Foreground="#9AA0A6"
+                   FontStyle="Italic"
+                   FontSize="13"
+                   VerticalAlignment="Top"
+                   IsVisible="{Binding !Main.Nodes.Count}" />
+
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding !!Main.Nodes.Count}">
+            <ItemsControl ItemsSource="{Binding Main.Nodes}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GraphNodeViewModel">
+                        <Button Background="Transparent"
+                                BorderThickness="0"
+                                Padding="8,6"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Cursor="Hand"
+                                Command="{Binding $parent[UserControl].((vm:ProjectTreeViewModel)DataContext).FocusProjectCommand}"
+                                CommandParameter="{Binding}">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="#292A2D" />
+                                </Style>
+                            </Button.Styles>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <TextBlock Grid.Column="0"
+                                           Text="📦"
+                                           FontSize="14"
+                                           Margin="0,0,8,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding ProjectName}"
+                                           Foreground="#E8EAED"
+                                           FontSize="13"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

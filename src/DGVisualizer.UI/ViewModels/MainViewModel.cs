@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DGVisualizer.Analyzer;
+using DGVisualizer.UI.Localization;
 using DGVisualizer.UI.Services;
 
 namespace DGVisualizer.UI.ViewModels;
@@ -47,6 +48,110 @@ public partial class MainViewModel : ViewModelBase
 
     public ObservableCollection<GraphNodeViewModel> Nodes { get; } = [];
     public ObservableCollection<GraphEdgeViewModel> Edges { get; } = [];
+
+    [ObservableProperty]
+    private bool _isSidePanelOpen;
+
+    [ObservableProperty]
+    private ActivityBarItemViewModel? _activeItem;
+
+    public ObservableCollection<ActivityBarItemViewModel> ActivityBarItems { get; } = [];
+    public ObservableCollection<ActivityBarItemViewModel> TopActivityBarItems { get; } = [];
+    public ObservableCollection<ActivityBarItemViewModel> BottomActivityBarItems { get; } = [];
+
+    public MainViewModel()
+    {
+        RegisterDefaultActivityBarItems();
+    }
+
+    private void RegisterDefaultActivityBarItems()
+    {
+        RegisterActivityBarItem(new ActivityBarItemViewModel(
+            id: "project-tree",
+            title: Localization.Localization.GetString(LocalizationType.ActivityBarProjectTree) ?? "Project Tree",
+            icon: "📁",
+            content: new ProjectTreeViewModel(this)
+        ));
+
+        RegisterActivityBarItem(new ActivityBarItemViewModel(
+            id: "filters",
+            title: Localization.Localization.GetString(LocalizationType.ActivityBarFilters) ?? "Filters",
+            icon: "⚡",
+            content: new FiltersViewModel(this)
+        ));
+
+        RegisterActivityBarItem(new ActivityBarItemViewModel(
+            id: "settings",
+            title: Localization.Localization.GetString(LocalizationType.ActivityBarSettings) ?? "Settings",
+            icon: "⚙️",
+            content: new SettingsViewModel(this),
+            isBottom: true
+        ));
+    }
+
+    /// <summary>
+    /// Registers a tool tab in the Activity Bar.
+    /// Future features can call this method to add their own tab and panel view without modifying the main layout.
+    /// </summary>
+    public void RegisterActivityBarItem(ActivityBarItemViewModel item)
+    {
+        if (ActivityBarItems.Any(x => string.Equals(x.Id, item.Id, StringComparison.OrdinalIgnoreCase)))
+            return;
+
+        item.SetToggleAction(ToggleActivityBarItem);
+        ActivityBarItems.Add(item);
+
+        if (item.IsBottom)
+        {
+            BottomActivityBarItems.Add(item);
+        }
+        else
+        {
+            TopActivityBarItems.Add(item);
+        }
+    }
+
+    [RelayCommand]
+    public void ToggleActivityBarItem(ActivityBarItemViewModel? item)
+    {
+        if (item == null)
+            return;
+
+        if (ActiveItem == item && IsSidePanelOpen)
+        {
+            CloseSidePanel();
+        }
+        else
+        {
+            OpenSidePanel(item);
+        }
+    }
+
+    public void OpenSidePanel(ActivityBarItemViewModel item)
+    {
+        foreach (var it in ActivityBarItems)
+        {
+            it.IsActive = (it == item);
+        }
+        ActiveItem = item;
+        IsSidePanelOpen = true;
+    }
+
+    [RelayCommand]
+    public void CloseSidePanel()
+    {
+        IsSidePanelOpen = false;
+        foreach (var it in ActivityBarItems)
+        {
+            it.IsActive = false;
+        }
+        ActiveItem = null;
+    }
+
+    public void FocusNode(GraphNodeViewModel node)
+    {
+        RequestFocusNode?.Invoke(node);
+    }
 
     private readonly Dictionary<string, GraphNodeViewModel> _nodeLookup = new(StringComparer.OrdinalIgnoreCase);
 
