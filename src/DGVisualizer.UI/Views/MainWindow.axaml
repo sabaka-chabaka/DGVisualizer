@@ -9,8 +9,26 @@
         x:Class="DGVisualizer.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Dependency Graph Visualizer (.slnx)"
+        Title="{ext:Localization WindowTitle}"
         DragDrop.AllowDrop="True">
+
+    <Window.Styles>
+        <Style Selector="Button.activity-bar-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.activity-bar-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#292A2D" />
+        </Style>
+        <Style Selector="Button.activity-bar-btn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#35363A" />
+        </Style>
+    </Window.Styles>
 
     <Design.DataContext>
         <vm:MainViewModel />
@@ -80,7 +98,124 @@
             </Grid>
         </Border>
 
-        <Border Grid.Row="1" Background="#18191A" ClipToBounds="True">
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*">
+            <!-- Slim vertical Activity Bar (48 px wide) anchored to the left edge -->
+            <Border Grid.Column="0"
+                    Name="ActivityBar"
+                    Width="48"
+                    Background="#202124"
+                    BorderBrush="#3C4043"
+                    BorderThickness="0,0,1,0"
+                    ZIndex="10">
+                <Grid RowDefinitions="*,Auto">
+                    <!-- Top Activity Bar Tabs -->
+                    <ScrollViewer Grid.Row="0"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding TopActivityBarItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ActivityBarItemViewModel">
+                                    <Button Classes="activity-bar-btn"
+                                            Command="{Binding ToggleCommand}"
+                                            ToolTip.Tip="{Binding Title}">
+                                        <Panel Width="48" Height="48">
+                                            <!-- Active background highlight -->
+                                            <Border Background="#2D323B"
+                                                    IsVisible="{Binding IsActive}" />
+                                            <!-- Active indicator bar on left edge -->
+                                            <Border Width="3"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Stretch"
+                                                    Background="#8AB4F8"
+                                                    IsVisible="{Binding IsActive}" />
+                                            <!-- Tab Icon -->
+                                            <TextBlock Text="{Binding Icon}"
+                                                       FontSize="20"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Panel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Bottom Activity Bar Tabs (e.g. Settings) -->
+                    <ItemsControl Grid.Row="1"
+                                  ItemsSource="{Binding BottomActivityBarItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ActivityBarItemViewModel">
+                                <Button Classes="activity-bar-btn"
+                                        Command="{Binding ToggleCommand}"
+                                        ToolTip.Tip="{Binding Title}">
+                                    <Panel Width="48" Height="48">
+                                        <!-- Active background highlight -->
+                                        <Border Background="#2D323B"
+                                                IsVisible="{Binding IsActive}" />
+                                        <!-- Active indicator bar on left edge -->
+                                        <Border Width="3"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Stretch"
+                                                Background="#8AB4F8"
+                                                IsVisible="{Binding IsActive}" />
+                                        <!-- Tab Icon -->
+                                        <TextBlock Text="{Binding Icon}"
+                                                   FontSize="20"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Panel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+
+            <!-- Collapsible Side Panel (Drawer) -->
+            <Border Grid.Column="1"
+                    Name="SidePanelDrawer"
+                    Width="280"
+                    Background="#202124"
+                    BorderBrush="#3C4043"
+                    BorderThickness="0,0,1,0"
+                    IsVisible="{Binding IsSidePanelOpen}"
+                    ZIndex="9">
+                <Grid RowDefinitions="Auto,*">
+                    <!-- Drawer Header -->
+                    <Border Grid.Row="0"
+                            BorderBrush="#3C4043"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding ActiveItem.Title}"
+                                       Foreground="#E8EAED"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Column="1"
+                                    Command="{Binding CloseSidePanelCommand}"
+                                    ToolTip.Tip="{ext:Localization ActivityBarClosePanel}"
+                                    Background="Transparent"
+                                    Foreground="#9AA0A6"
+                                    Padding="6,4"
+                                    CornerRadius="4"
+                                    Cursor="Hand"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="✕" FontSize="12" FontWeight="Bold" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Drawer Content -->
+                    <ContentControl Grid.Row="1"
+                                    Content="{Binding ActiveItem.Content}" />
+                </Grid>
+            </Border>
+
+            <!-- Graph Canvas + Search Bar (shifts when drawer opens) -->
+            <Border Grid.Column="2" Background="#18191A" ClipToBounds="True">
             <Panel>
                 <paz:ZoomBorder Name="ZoomBorder"
                                 Stretch="None"
@@ -325,5 +460,6 @@
                 </Border>
             </Panel>
         </Border>
+        </Grid>
     </Grid>
 </Window>
