@@ -210,8 +210,7 @@ public partial class MainViewModel : ViewModelBase
         {
             var graphData = await Task.Run(async () =>
             {
-                var solution = await SolutionScanner.LoadSolutionAsync(filePath);
-                var projectPaths = SolutionScanner.GetProjectsPaths(solution, filePath);
+                var projectPaths = await SolutionScanner.GetProjectsPathsAsync(filePath);
                 var tree = TreeBuilder.BuildTree(projectPaths);
                 return GraphLayoutBuilder.BuildLayout(tree);
             });

@@ -16,7 +16,7 @@
 
 ## ✨ Features
 
-- **Modern `.slnx` Support**: Parses solution structures and extracts project-to-project dependencies (`<ProjectReference>`) asynchronously without blocking the UI thread.
+- **Modern Solution & Manifest Support**: Parses Visual Studio / Rider solution structures (`.slnx`, `.sln`) and SBuild manifests (`.sbslnx`, `.sbproj`), extracting project-to-project dependencies asynchronously without blocking the UI thread.
 - **Automatic Layered Layout**: Computes node positions using the Sugiyama layout algorithm provided by **Microsoft Automatic Graph Layout** (MSAGL).
 - **Smooth Bezier Curves**: Elegant cubic S-curve splines with properly oriented directional arrowheads that attach seamlessly to node card borders.
 - **Interactive Canvas (Pan & Zoom)**: Fluid zooming via mouse wheel and smooth canvas panning.
@@ -84,7 +84,7 @@
 
 The solution is divided into modular components:
 
-- **`DGVisualizer.Analyzer`** — Analysis library. Handles parsing of `.slnx` files, extracts `.csproj` metadata using the MSBuild API, and builds the `TreeUnit` dependency graph.
+- **`DGVisualizer.Analyzer`** — Analysis library. Handles parsing of `.slnx`, `.sln`, and SBuild (`.sbslnx`, `.sbproj`) files, extracts project metadata using MSBuild and SBuild.Manifests APIs, and builds the `TreeUnit` dependency graph.
 - **`DGVisualizer.UI`** — Avalonia UI desktop client. Contains graph layout services (`GraphLayoutBuilder`), Bezier and arrowhead geometry generation, MVVM view models, and rendering views.
 - **`DGVisualizer.Tests`** — Unit and integration tests validating graph layout, dynamic edge geometry recalculation during drag-and-drop, and Avalonia container styling.
 

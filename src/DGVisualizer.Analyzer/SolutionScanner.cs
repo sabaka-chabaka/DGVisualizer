@@ -1,5 +1,7 @@
 using Microsoft.VisualStudio.SolutionPersistence.Model;
 using Microsoft.VisualStudio.SolutionPersistence.Serializer;
+using SBuild.Manifests;
+using SBuild.Manifests.Abstractions;
 
 namespace DGVisualizer.Analyzer;
 
@@ -35,5 +37,22 @@ internal static class SolutionScanner
                 return Path.GetFullPath(Path.Combine(solutionDir, normalizedRelativePath));
             })
         ];
+    }
+
+    internal static async Task<List<string>> GetProjectsPathsAsync(string path, CancellationToken ct = default)
+    {
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException("Solution file not found", path);
+        }
+
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        return ext switch
+        {
+            ".sbslnx" => XmlParser.LoadSolution(path).ResolveProjectFiles(),
+            ".sbproj" => [Path.GetFullPath(path)],
+            ".slnx" or ".sln" => GetProjectsPaths(await LoadSolutionAsync(path, ct), path),
+            _ => throw new FileNotFoundException("Solution file not found or unsupported format", path)
+        };
     }
 }

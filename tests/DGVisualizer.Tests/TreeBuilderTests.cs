@@ -260,4 +260,31 @@ public class TreeBuilderTests
         Assert.Equal(2, tree.Count);
         Assert.Same(tree[0], tree[1]);
     }
+
+    [Fact]
+    public void BuildTree_SBuildProjects_BuildsCorrectDependencies()
+    {
+        using var tempDir = new TestDirectory();
+        var depProj = tempDir.CreateFile("dep/Dep.sbproj", """
+            <Project>
+            </Project>
+            """);
+
+        var mainProj = tempDir.CreateFile("main/Main.sbproj", """
+            <Project>
+              <References>
+                <Reference Path="../dep/Dep.sbproj" />
+              </References>
+            </Project>
+            """);
+
+        var tree = TreeBuilder.BuildTree([mainProj]);
+
+        var mainNode = Assert.Single(tree);
+        Assert.Equal(Path.GetFullPath(mainProj), mainNode.Path);
+
+        var depNode = Assert.Single(mainNode.Dependencies);
+        Assert.Equal(Path.GetFullPath(depProj), depNode.Path);
+        Assert.Empty(depNode.Dependencies);
+    }
 }

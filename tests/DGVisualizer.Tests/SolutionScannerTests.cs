@@ -142,4 +142,45 @@ public class SolutionScannerTests
         Assert.Contains(expectedApp, projectPaths);
         Assert.Contains(expectedLib, projectPaths);
     }
+
+    [Fact]
+    public async Task GetProjectsPathsAsync_ValidSbslnx_ReturnsProjectPaths()
+    {
+        using var tempDir = new TestDirectory();
+        var proj1 = tempDir.CreateFile("src/App/App.sbproj", """
+            <Project>
+            </Project>
+            """);
+        var proj2 = tempDir.CreateFile("src/Lib/Lib.sbproj", """
+            <Project>
+            </Project>
+            """);
+        var sbslnx = tempDir.CreateFile("MySolution.sbslnx", """
+            <Solution>
+              <Project Path="src/App/App.sbproj" />
+              <Project Path="src/Lib" />
+            </Solution>
+            """);
+
+        var projectPaths = await SolutionScanner.GetProjectsPathsAsync(sbslnx, TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, projectPaths.Count);
+        Assert.Contains(Path.GetFullPath(proj1), projectPaths);
+        Assert.Contains(Path.GetFullPath(proj2), projectPaths);
+    }
+
+    [Fact]
+    public async Task GetProjectsPathsAsync_SingleSbproj_ReturnsProjectPath()
+    {
+        using var tempDir = new TestDirectory();
+        var proj = tempDir.CreateFile("App.sbproj", """
+            <Project>
+            </Project>
+            """);
+
+        var projectPaths = await SolutionScanner.GetProjectsPathsAsync(proj, TestContext.Current.CancellationToken);
+
+        var single = Assert.Single(projectPaths);
+        Assert.Equal(Path.GetFullPath(proj), single);
+    }
 }

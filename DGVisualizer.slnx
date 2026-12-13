@@ -2,6 +2,9 @@
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/DGVisualizer.Benchmarks/DGVisualizer.Benchmarks.csproj" />
   </Folder>
+  <Folder Name="/deps/">
+    <Project Path="deps/SBuild/src/SBuild.Manifests/SBuild.Manifests.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/DGVisualizer.Analyzer/DGVisualizer.Analyzer.csproj" />
     <Project Path="src/DGVisualizer.UI/DGVisualizer.UI.csproj" />

@@ -50,6 +50,14 @@ public partial class MainWindow : Window
                     AllowMultiple = false,
                     FileTypeFilter =
                     [
+                        new FilePickerFileType("Solutions and Manifests (*.slnx *.sln *.sbslnx *.sbproj)")
+                        {
+                            Patterns = ["*.slnx", "*.sln", "*.sbslnx", "*.sbproj"]
+                        },
+                        new FilePickerFileType("SBuild Manifests (*.sbslnx *.sbproj)")
+                        {
+                            Patterns = ["*.sbslnx", "*.sbproj"]
+                        },
                         new FilePickerFileType("Solution (*.slnx *.sln)")
                         {
                             Patterns = ["*.slnx", "*.sln"]
