@@ -20,7 +20,7 @@ internal static class TreeBuilder
     private static TreeUnit GetOrCreateNode(
         string projectPath, 
         Dictionary<string, TreeUnit> cache, 
-        ProjectCollection projectCollection)
+        ProjectCollection? projectCollection)
     {
         var fullPath = Path.GetFullPath(projectPath);
 
@@ -32,7 +32,11 @@ internal static class TreeBuilder
         var node = new TreeUnit(fullPath, []);
         cache[fullPath] = node;
 
-        var dependencyPaths = ProjectReader.GetProjectReferences(fullPath, projectCollection);
+        var isSBuild = Path.GetExtension(fullPath).Equals(SBuild.Manifests.Abstractions.SProject.Extension, StringComparison.OrdinalIgnoreCase);
+        var dependencyPaths = isSBuild || projectCollection != null
+            ? ProjectReader.GetProjectReferences(fullPath, projectCollection!)
+            : [];
+
         foreach (var depPath in dependencyPaths)
         {
             node.Dependencies.Add(GetOrCreateNode(depPath, cache, projectCollection));
