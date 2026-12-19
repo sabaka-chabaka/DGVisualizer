@@ -255,4 +255,55 @@ public class GraphLayoutBuilderTests
         Assert.True(aToB.IsInCycle);
         Assert.True(bToA.IsInCycle);
     }
+
+    [Fact]
+    public void BuildLayout_WithPackageNode_CreatesPackageGraphNode()
+    {
+        var pkg = new TreeUnit("nuget:Newtonsoft.Json", [], DependencyNodeType.Package, "13.0.3", "Newtonsoft.Json");
+        var app = new TreeUnit(AppPath, [pkg]);
+
+        var data = GraphLayoutBuilder.BuildLayout([app]);
+
+        Assert.Equal(2, data.Nodes.Count);
+        var pkgNode = Assert.Single(data.Nodes, n => n.ProjectName == "Newtonsoft.Json");
+        Assert.True(pkgNode.IsPackage);
+        Assert.Equal(DependencyNodeType.Package, pkgNode.NodeType);
+        Assert.Equal("13.0.3", pkgNode.Version);
+        Assert.Equal("nuget:Newtonsoft.Json", pkgNode.Id);
+
+        var edge = Assert.Single(data.Edges);
+        Assert.Equal(AppPath, edge.SourceId);
+        Assert.Equal("nuget:Newtonsoft.Json", edge.TargetId);
+    }
+
+    [Fact]
+    public void BuildLayout_IncludePackagesFalse_OmitsPackageNodes()
+    {
+        var pkg = new TreeUnit("nuget:Newtonsoft.Json", [], DependencyNodeType.Package, "13.0.3", "Newtonsoft.Json");
+        var app = new TreeUnit(AppPath, [pkg]);
+
+        var data = GraphLayoutBuilder.BuildLayout([app], includePackages: false);
+
+        var singleNode = Assert.Single(data.Nodes);
+        Assert.Equal("App", singleNode.ProjectName);
+        Assert.False(singleNode.IsPackage);
+        Assert.Empty(data.Edges);
+    }
+
+    [Fact]
+    public void BuildLayout_HideSystemPackages_FiltersOutSystemPackages()
+    {
+        var sysPkg = new TreeUnit("nuget:System.Text.Json", [], DependencyNodeType.Package, "8.0.0", "System.Text.Json");
+        var msPkg = new TreeUnit("nuget:Microsoft.Extensions.Logging", [], DependencyNodeType.Package, "8.0.0", "Microsoft.Extensions.Logging");
+        var appPkg = new TreeUnit("nuget:Serilog", [], DependencyNodeType.Package, "3.1.1", "Serilog");
+        var app = new TreeUnit(AppPath, [sysPkg, msPkg, appPkg]);
+
+        var data = GraphLayoutBuilder.BuildLayout([app], includePackages: true, hideSystemPackages: true);
+
+        Assert.Equal(2, data.Nodes.Count);
+        Assert.Contains(data.Nodes, n => n.ProjectName == "App");
+        Assert.Contains(data.Nodes, n => n.ProjectName == "Serilog");
+        Assert.DoesNotContain(data.Nodes, n => n.ProjectName == "System.Text.Json");
+        Assert.DoesNotContain(data.Nodes, n => n.ProjectName == "Microsoft.Extensions.Logging");
+    }
 }

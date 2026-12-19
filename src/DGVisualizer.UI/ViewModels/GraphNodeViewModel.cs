@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using DGVisualizer.Analyzer;
 using DGVisualizer.UI.Models;
 
 namespace DGVisualizer.UI.ViewModels;
@@ -10,6 +11,10 @@ public partial class GraphNodeViewModel : ViewModelBase
     public string Id => Model.Id;
     public string FullPath => Model.FullPath;
     public string ProjectName => Model.ProjectName;
+    public DependencyNodeType NodeType => Model.NodeType;
+    public bool IsPackage => Model.IsPackage;
+    public string? Version => Model.Version;
+    public string Icon => IsPackage ? "🧩" : "📦";
     public double Width => Model.Width;
     public double Height => Model.Height;
 

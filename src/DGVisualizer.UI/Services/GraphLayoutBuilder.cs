@@ -14,7 +14,10 @@ public static class GraphLayoutBuilder
     private const double NodeHeight = 60;
     private const double Padding = 50;
 
-    public static Models.GraphData BuildLayout(List<TreeUnit> treeUnits)
+    public static Models.GraphData BuildLayout(
+        List<TreeUnit> treeUnits, 
+        bool includePackages = true,
+        bool hideSystemPackages = false)
     {
         if (treeUnits == null || treeUnits.Count == 0)
         {
@@ -30,6 +33,16 @@ public static class GraphLayoutBuilder
         var allUnits = new Dictionary<string, TreeUnit>(StringComparer.OrdinalIgnoreCase);
         void Traverse(TreeUnit unit)
         {
+            if (!includePackages && unit.Type == DependencyNodeType.Package)
+            {
+                return;
+            }
+
+            if (hideSystemPackages && unit.Type == DependencyNodeType.Package && IsSystemPackage(unit))
+            {
+                return;
+            }
+
             if (allUnits.TryAdd(unit.Path, unit))
             {
                 foreach (var dep in unit.Dependencies)
@@ -60,6 +73,11 @@ public static class GraphLayoutBuilder
             var sourceNode = msaglNodes[sourcePath];
             foreach (var dep in unit.Dependencies)
             {
+                if (!allUnits.ContainsKey(dep.Path))
+                {
+                    continue;
+                }
+
                 if (msaglNodes.TryGetValue(dep.Path, out var targetNode))
                 {
                     var edge = new Edge(sourceNode, targetNode);
@@ -99,13 +117,15 @@ public static class GraphLayoutBuilder
             var center = node.Center;
             var x = TransformX(center.X) - NodeWidth / 2.0;
             var y = TransformY(center.Y) - NodeHeight / 2.0;
-            var projectName = Path.GetFileNameWithoutExtension(path);
+            var projectName = unit.DisplayName;
 
             resultNodes.Add(new Models.GraphNodeModel
             {
                 Id = path,
                 FullPath = path,
                 ProjectName = projectName,
+                NodeType = unit.Type,
+                Version = unit.Version,
                 X = x,
                 Y = y,
                 Width = NodeWidth,
@@ -362,5 +382,14 @@ public static class GraphLayoutBuilder
         if (Math.Abs(minD - dLeft) < 0.001) return (1, 0);
         if (Math.Abs(minD - dRight) < 0.001) return (-1, 0);
         return (0, -1);
+    }
+
+    public static bool IsSystemPackage(TreeUnit unit)
+    {
+        var name = unit.DisplayName;
+        return name.StartsWith("System.", StringComparison.OrdinalIgnoreCase)
+            || name.StartsWith("Microsoft.", StringComparison.OrdinalIgnoreCase)
+            || name.StartsWith("runtime.", StringComparison.OrdinalIgnoreCase)
+            || name.StartsWith("NETStandard.", StringComparison.OrdinalIgnoreCase);
     }
 }
