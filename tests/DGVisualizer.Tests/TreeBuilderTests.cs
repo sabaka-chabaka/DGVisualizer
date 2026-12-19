@@ -287,4 +287,86 @@ public class TreeBuilderTests
         Assert.Equal(Path.GetFullPath(depProj), depNode.Path);
         Assert.Empty(depNode.Dependencies);
     }
+
+    [Fact]
+    public void BuildTree_WithPackageReferences_BuildsPackageNodes()
+    {
+        using var tempDir = new TestDirectory();
+        var proj = tempDir.CreateFile("App/App.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net8.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        var tree = TreeBuilder.BuildTree([proj], includePackages: true);
+
+        var projectNode = Assert.Single(tree);
+        Assert.Equal(DependencyNodeType.Project, projectNode.Type);
+        var pkgNode = Assert.Single(projectNode.Dependencies);
+        Assert.Equal(DependencyNodeType.Package, pkgNode.Type);
+        Assert.Equal("Newtonsoft.Json", pkgNode.DisplayName);
+        Assert.Equal("13.0.3", pkgNode.Version);
+        Assert.Equal("nuget:Newtonsoft.Json", pkgNode.Path);
+        Assert.Empty(pkgNode.Dependencies);
+    }
+
+    [Fact]
+    public void BuildTree_MultipleProjectsReferencingSamePackage_SharesPackageNodeInstance()
+    {
+        using var tempDir = new TestDirectory();
+        var proj1 = tempDir.CreateFile("A/A.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net8.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Serilog" Version="3.1.1" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        var proj2 = tempDir.CreateFile("B/B.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net8.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Serilog" Version="3.1.1" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        var tree = TreeBuilder.BuildTree([proj1, proj2]);
+
+        Assert.Equal(2, tree.Count);
+        var pkg1 = Assert.Single(tree[0].Dependencies);
+        var pkg2 = Assert.Single(tree[1].Dependencies);
+        Assert.Same(pkg1, pkg2);
+    }
+
+    [Fact]
+    public void BuildTree_IncludePackagesFalse_DoesNotIncludePackages()
+    {
+        using var tempDir = new TestDirectory();
+        var proj = tempDir.CreateFile("App/App.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net8.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+              </ItemGroup>
+            </Project>
+            """);
+
+        var tree = TreeBuilder.BuildTree([proj], includePackages: false);
+
+        var projectNode = Assert.Single(tree);
+        Assert.Empty(projectNode.Dependencies);
+    }
 }

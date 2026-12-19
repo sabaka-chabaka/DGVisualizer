@@ -4,6 +4,8 @@ using SBuild.Manifests.Abstractions;
 
 namespace DGVisualizer.Analyzer;
 
+internal record PackageReferenceInfo(string Id, string? Version);
+
 internal static class ProjectReader
 {
     internal static List<string> GetProjectReferences(string projectPath, ProjectCollection projectCollection)
@@ -29,6 +31,42 @@ internal static class ProjectReader
                     return Path.GetFullPath(Path.Combine(projectDir, includePath));
                 })
         ];
+    }
+
+    internal static List<PackageReferenceInfo> GetPackageReferences(string projectPath, ProjectCollection projectCollection)
+    {
+        var ext = Path.GetExtension(projectPath);
+        if (ext.Equals(SProject.Extension, StringComparison.OrdinalIgnoreCase))
+        {
+            return [];
+        }
+
+        var project = projectCollection.LoadProject(projectPath);
+        return GetPackageReferences(project);
+    }
+
+    internal static List<PackageReferenceInfo> GetPackageReferences(Project project)
+    {
+        return project.GetItems("PackageReference")
+            .Select(item =>
+            {
+                var id = item.EvaluatedInclude?.Trim();
+                if (string.IsNullOrWhiteSpace(id))
+                    return null;
+
+                var version = item.GetMetadataValue("Version");
+                if (string.IsNullOrWhiteSpace(version))
+                {
+                    version = item.GetMetadataValue("VersionOverride");
+                }
+
+                return new PackageReferenceInfo(id, string.IsNullOrWhiteSpace(version) ? null : version.Trim());
+            })
+            .Where(p => p != null)
+            .Select(p => p!)
+            .GroupBy(p => p.Id, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.FirstOrDefault(p => !string.IsNullOrEmpty(p.Version)) ?? g.First())
+            .ToList();
     }
 
     private static List<string> GetSBuildProjectReferences(string projectPath)
