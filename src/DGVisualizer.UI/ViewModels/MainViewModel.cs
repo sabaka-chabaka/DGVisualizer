@@ -30,6 +30,59 @@ public partial class MainViewModel : ViewModelBase
     private bool _isCycle;
 
     [ObservableProperty]
+    private bool _showPackages = true;
+
+    [ObservableProperty]
+    private bool _hideSystemPackages = false;
+
+    public int ProjectCount => Nodes.Count(n => !n.IsPackage);
+    public int PackageCount => Nodes.Count(n => n.IsPackage);
+
+    private List<DGVisualizer.Analyzer.TreeUnit>? _loadedTree;
+
+    partial void OnShowPackagesChanged(bool value)
+    {
+        ApplyGraphLayout();
+    }
+
+    partial void OnHideSystemPackagesChanged(bool value)
+    {
+        ApplyGraphLayout();
+    }
+
+    private void ApplyGraphLayout()
+    {
+        if (_loadedTree == null)
+            return;
+
+        var graphData = GraphLayoutBuilder.BuildLayout(_loadedTree, ShowPackages, HideSystemPackages);
+
+        Nodes.Clear();
+        Edges.Clear();
+        _nodeLookup.Clear();
+        CloseSearch();
+
+        foreach (var nodeModel in graphData.Nodes)
+        {
+            var nodeVm = new GraphNodeViewModel(nodeModel);
+            Nodes.Add(nodeVm);
+            _nodeLookup[nodeVm.Id] = nodeVm;
+        }
+
+        foreach (var edgeModel in graphData.Edges)
+        {
+            Edges.Add(new GraphEdgeViewModel(edgeModel));
+        }
+
+        CanvasWidth = Math.Max(800, graphData.TotalWidth);
+        CanvasHeight = Math.Max(600, graphData.TotalHeight);
+        IsCycle = graphData.Nodes.Any(x => x.IsInCycle);
+
+        OnPropertyChanged(nameof(ProjectCount));
+        OnPropertyChanged(nameof(PackageCount));
+    }
+
+    [ObservableProperty]
     private bool _isSearchOpen;
 
     [ObservableProperty]
@@ -208,12 +261,15 @@ public partial class MainViewModel : ViewModelBase
 
         try
         {
-            var graphData = await Task.Run(async () =>
+            var (tree, graphData) = await Task.Run(async () =>
             {
                 var projectPaths = await SolutionScanner.GetProjectsPathsAsync(filePath);
-                var tree = TreeBuilder.BuildTree(projectPaths);
-                return GraphLayoutBuilder.BuildLayout(tree);
+                var loadedTree = TreeBuilder.BuildTree(projectPaths);
+                var layout = GraphLayoutBuilder.BuildLayout(loadedTree, ShowPackages, HideSystemPackages);
+                return (loadedTree, layout);
             });
+
+            _loadedTree = tree;
 
             Nodes.Clear();
             Edges.Clear();
@@ -236,6 +292,9 @@ public partial class MainViewModel : ViewModelBase
             CanvasHeight = Math.Max(600, graphData.TotalHeight);
             SolutionName = Path.GetFileName(filePath);
             IsCycle = graphData.Nodes.Any(x => x.IsInCycle);
+
+            OnPropertyChanged(nameof(ProjectCount));
+            OnPropertyChanged(nameof(PackageCount));
         }
         catch (Exception ex)
         {

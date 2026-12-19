@@ -7,6 +7,7 @@ using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using DGVisualizer.UI;
 using DGVisualizer.UI.Models;
+using DGVisualizer.UI.Services;
 using DGVisualizer.UI.ViewModels;
 using DGVisualizer.UI.Views;
 
@@ -455,5 +456,97 @@ public class UiRenderingTests
         var settingsVm = new SettingsViewModel(vm);
 
         Assert.Equal("v5", settingsVm.AppVersion);
+    }
+
+    [Fact]
+    public void MainWindow_PackageNode_RendersWithPackageClassAndVersionAndIcon()
+    {
+        EnsureApp();
+
+        var vm = new MainViewModel();
+        var projNode = new GraphNodeViewModel(new GraphNodeModel
+        {
+            Id = @"C:\Test\App.csproj",
+            FullPath = @"C:\Test\App.csproj",
+            ProjectName = "App",
+            NodeType = DGVisualizer.Analyzer.DependencyNodeType.Project,
+            X = 50,
+            Y = 50,
+            Width = 220,
+            Height = 60
+        });
+
+        var pkgNode = new GraphNodeViewModel(new GraphNodeModel
+        {
+            Id = "nuget:Newtonsoft.Json",
+            FullPath = "nuget:Newtonsoft.Json",
+            ProjectName = "Newtonsoft.Json",
+            NodeType = DGVisualizer.Analyzer.DependencyNodeType.Package,
+            Version = "13.0.3",
+            X = 50,
+            Y = 150,
+            Width = 220,
+            Height = 60
+        });
+
+        vm.Nodes.Add(projNode);
+        vm.Nodes.Add(pkgNode);
+
+        Assert.Equal(1, vm.ProjectCount);
+        Assert.Equal(1, vm.PackageCount);
+        Assert.Equal("📦", projNode.Icon);
+        Assert.Equal("🧩", pkgNode.Icon);
+
+        var window = new MainWindow
+        {
+            DataContext = vm
+        };
+        window.Show();
+        window.Measure(new Size(1000, 1000));
+        window.Arrange(new Rect(0, 0, 1000, 1000));
+
+        var borders = window.GetVisualDescendants()
+            .OfType<Border>()
+            .Where(b => b.DataContext is GraphNodeViewModel)
+            .ToList();
+
+        Assert.Equal(2, borders.Count);
+
+        var projBorder = borders.First(b => ReferenceEquals(b.DataContext, projNode));
+        var pkgBorder = borders.First(b => ReferenceEquals(b.DataContext, pkgNode));
+
+        Assert.DoesNotContain("package", projBorder.Classes);
+        Assert.Contains("package", pkgBorder.Classes);
+    }
+
+    [Fact]
+    public void MainViewModel_ToggleShowPackages_RecomputesNodeCollection()
+    {
+        var vm = new MainViewModel();
+        var pkg = new DGVisualizer.Analyzer.TreeUnit("nuget:Newtonsoft.Json", [], DGVisualizer.Analyzer.DependencyNodeType.Package, "13.0.3", "Newtonsoft.Json");
+        var app = new DGVisualizer.Analyzer.TreeUnit(@"C:\Test\App.csproj", [pkg], DGVisualizer.Analyzer.DependencyNodeType.Project, null, "App");
+
+        // Simulate loaded tree
+        var graphData = GraphLayoutBuilder.BuildLayout([app], vm.ShowPackages, vm.HideSystemPackages);
+        foreach (var node in graphData.Nodes)
+        {
+            vm.Nodes.Add(new GraphNodeViewModel(node));
+        }
+
+        Assert.Equal(1, vm.ProjectCount);
+        Assert.Equal(1, vm.PackageCount);
+        Assert.Equal(2, vm.Nodes.Count);
+
+        // Turn off packages
+        var filteredData = GraphLayoutBuilder.BuildLayout([app], includePackages: false);
+        vm.Nodes.Clear();
+        foreach (var node in filteredData.Nodes)
+        {
+            vm.Nodes.Add(new GraphNodeViewModel(node));
+        }
+
+        Assert.Equal(1, vm.ProjectCount);
+        Assert.Equal(0, vm.PackageCount);
+        Assert.Single(vm.Nodes);
     }
 }

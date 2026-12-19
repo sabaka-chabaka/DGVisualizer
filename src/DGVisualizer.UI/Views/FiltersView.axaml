@@ -19,7 +19,12 @@
             <StackPanel Spacing="10">
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{ext:Localization FiltersProjects}" Foreground="#9AA0A6" FontSize="13" />
-                    <TextBlock Grid.Column="1" Text="{Binding Main.Nodes.Count}" Foreground="#E8EAED" FontWeight="SemiBold" FontSize="13" />
+                    <TextBlock Grid.Column="1" Text="{Binding Main.ProjectCount}" Foreground="#E8EAED" FontWeight="SemiBold" FontSize="13" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{ext:Localization FiltersPackages}" Foreground="#9AA0A6" FontSize="13" />
+                    <TextBlock Grid.Column="1" Text="{Binding Main.PackageCount}" Foreground="#E8EAED" FontWeight="SemiBold" FontSize="13" />
                 </Grid>
 
                 <Grid ColumnDefinitions="*,Auto">
@@ -42,6 +47,25 @@
                                FontSize="13"
                                IsVisible="{Binding !Main.IsCycle}" />
                 </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Background="#292A2D"
+                BorderBrush="#3C4043"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12">
+            <StackPanel Spacing="10">
+                <CheckBox IsChecked="{Binding Main.ShowPackages, Mode=TwoWay}"
+                          Content="{ext:Localization FiltersShowPackages}"
+                          Foreground="#E8EAED"
+                          FontSize="12" />
+
+                <CheckBox IsChecked="{Binding Main.HideSystemPackages, Mode=TwoWay}"
+                          Content="{ext:Localization FiltersHideSystemPackages}"
+                          IsEnabled="{Binding Main.ShowPackages}"
+                          Foreground="#E8EAED"
+                          FontSize="12" />
             </StackPanel>
         </Border>
 

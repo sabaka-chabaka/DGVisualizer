@@ -320,6 +320,7 @@
                                             ToolTip.Tip="{Binding FullPath}"
                                             Classes.highlighted="{Binding IsHighlighted}"
                                             Classes.cycle="{Binding IsInCycle}"
+                                            Classes.package="{Binding IsPackage}"
                                             Classes.searchMatch="{Binding IsSearchMatch}"
                                             Classes.activeMatch="{Binding IsActiveSearchMatch}"
                                             PointerPressed="OnNodePointerPressed"
@@ -334,6 +335,18 @@
                                                 <Setter Property="BorderBrush" Value="#3C4043" />
                                                 <Setter Property="BorderThickness" Value="1.5" />
                                                 <Setter Property="BoxShadow" Value="0 2 8 0 #40000000" />
+                                            </Style>
+                                            <Style Selector="Border.package">
+                                                <Setter Property="Background" Value="#1A2B3C" />
+                                                <Setter Property="BorderBrush" Value="#2B6CB0" />
+                                                <Setter Property="BorderThickness" Value="1.5" />
+                                                <Setter Property="BoxShadow" Value="0 2 8 0 #40000000" />
+                                            </Style>
+                                            <Style Selector="Border.package.highlighted">
+                                                <Setter Property="Background" Value="#1E3A5F" />
+                                                <Setter Property="BorderBrush" Value="#63B3ED" />
+                                                <Setter Property="BorderThickness" Value="2" />
+                                                <Setter Property="BoxShadow" Value="0 0 12 2 #6663B3ED" />
                                             </Style>
                                             <Style Selector="Border.cycle">
                                                 <Setter Property="Background" Value="#381E20" />
@@ -368,17 +381,22 @@
 
                                         <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
                                             <TextBlock Grid.Column="0"
-                                                       Text="📦"
+                                                       Text="{Binding Icon}"
                                                        FontSize="18"
                                                        Margin="0,0,10,0"
                                                        VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1"
-                                                       Text="{Binding ProjectName}"
-                                                       Foreground="#E8EAED"
-                                                       FontSize="14"
-                                                       FontWeight="SemiBold"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                <TextBlock Text="{Binding ProjectName}"
+                                                           Foreground="#E8EAED"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Version}"
+                                                           Foreground="#9AA0A6"
+                                                           FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           IsVisible="{Binding IsPackage}" />
+                                            </StackPanel>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
